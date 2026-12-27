@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta | CuartoPe</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,sans-serif;background:#f3f8f9;color:#12343d;padding:24px}
+  main{max-width:420px;margin:0 auto}
+  a{color:#0f4c5c}
+  h1{margin:32px 0 16px}
+  label{display:block;margin:16px 0 6px;font-weight:600}
+  input,button{width:100%;font:inherit;padding:14px;border-radius:10px;border:1px solid #9bb8bf}
+  button{margin-top:14px;background:#0f4c5c;color:#fff;border-color:#0f4c5c;font-weight:700;cursor:pointer}
+  button.claro{background:#fff;color:#0f4c5c}
+  button:disabled{opacity:.6}
+  #aviso{margin-top:16px;line-height:1.5}
+  [hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <a href="/">CuartoPe</a>
+
+  <form id="acceso" hidden>
+    <h1>Cuenta de dueño</h1>
+    <label for="correo">Correo</label>
+    <input id="correo" type="email" autocomplete="email" required>
+    <label for="clave">Contraseña (mínimo 8 caracteres)</label>
+    <input id="clave" type="password" minlength="8" autocomplete="current-password" required>
+    <button id="entrar" value="entrar">Iniciar sesión</button>
+    <button id="crear" value="crear" class="claro">Crear cuenta</button>
+  </form>
+
+  <section id="panel" hidden>
+    <h1>Sesión iniciada</h1>
+    <p id="quien"></p>
+    <button id="salir" class="claro">Cerrar sesión</button>
+  </section>
+
+  <p id="aviso" role="status">Cargando…</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const decir = texto => $('aviso').textContent = texto;
+const db = supabase.createClient(
+  'https://czrtlcvniocueacvvrev.supabase.co',
+  'sb_publishable_gjdZ5-rAa7ElvEey9C3dwg_LnkupEyw'
+);
+
+async function pintar(sesion) {
+  $('acceso').hidden = !!sesion;
+  $('panel').hidden = !sesion;
+  if (!sesion) return;
+  const { data: esAdmin } = await db.rpc('is_admin');
+  $('quien').textContent = sesion.user.email + (esAdmin ? ' (administrador)' : ' (dueño)');
+}
+
+$('acceso').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nueva = e.submitter && e.submitter.value === 'crear';
+  const datos = { email: $('correo').value.trim(), password: $('clave').value };
+  $('entrar').disabled = $('crear').disabled = true;
+  decir('Un momento…');
+  const { data, error } = nueva
+    ? await db.auth.signUp({ ...datos, options: { emailRedirectTo: location.origin + '/cuenta' } })
+    : await db.auth.signInWithPassword(datos);
+  $('entrar').disabled = $('crear').disabled = false;
+  if (error) return decir('No se pudo: ' + error.message);
+  decir(nueva && !data.session ? 'Revisa tu correo y abre el enlace para confirmar tu cuenta.' : '');
+});
+
+$('salir').addEventListener('click', () => db.auth.signOut());
+
+db.auth.onAuthStateChange((evento, sesion) => {
+  if (evento === 'INITIAL_SESSION') decir('');
+  setTimeout(() => pintar(sesion), 0);
+});
+</script>
+</body>
+</html>
