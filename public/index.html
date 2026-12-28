@@ -74,6 +74,13 @@
   #mensaje:not(:empty){margin:0 18px 18px}
   #abajo{max-width:none;padding:18px 8px}
   #publico{max-width:1000px;margin:14px auto 0}
+  /* Pantallas anchas: la portada entra completa, sin bajar */
+  @media(min-aspect-ratio:4/3){
+    .hero{height:100vh;height:100svh;min-height:420px;padding:0;background-size:100% 100%,100% 100%}
+    .hero .panel{max-width:320px;gap:10px;transform:translateX(3vw)}
+    .hero #inicio h1{font-size:1.35rem;margin:0;padding:10px}
+    .hero #inicio button{padding:12px;font-size:1.05rem}
+  }
 </style>
 </head>
 <body>
