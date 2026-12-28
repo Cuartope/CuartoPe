@@ -63,9 +63,12 @@
   .estado{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:20px;background:#fdebb8;font-weight:700}
   #aviso,#mensaje{text-align:center;margin:16px}
 
-  #cuenta{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;background:#fdfaf5}
-  #cuenta .portada img{width:100%;height:auto;max-height:62vh;object-fit:contain}
-  #cuenta .panel{width:100%;max-width:480px;margin:0 auto;padding:18px 18px 28px}
+  /* portada.png; portada.jpg queda de respaldo */
+  #cuenta{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+  #cuenta::before{content:"";position:absolute;inset:-20px;z-index:-1;background:url(portada.png) center/cover no-repeat,url(portada.jpg) center/cover no-repeat,#bfe0ee;filter:blur(8px) brightness(1.05)}
+  #cuenta .portada{width:100%;max-width:960px;margin:0 auto;aspect-ratio:2096/1184;background:url(portada.png) center/contain no-repeat,url(portada.jpg) center/contain no-repeat}
+  #cuenta .panel{width:calc(100% - 28px);max-width:440px;margin:14px auto;padding:18px;background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(11,42,107,.25)}
+  #cuenta #inicio{background:none;box-shadow:none;padding:0}
   #inicio h1{color:#fff;background:var(--mar);font-size:1.6rem;padding:14px;border-radius:16px}
   .ciudades{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   .ciudades span{padding:4px 12px;border-radius:20px;background:#fff;border:1px solid var(--linea);color:var(--mar);font-weight:700;font-size:.95rem}
@@ -75,9 +78,7 @@
 <body>
 
 <div id="cuenta" hidden>
-  <div class="portada">
-    <img src="portada.png" alt="CuartoPe: cuartos en alquiler en todo el Perú">
-  </div>
+  <div class="portada" role="img" aria-label="CuartoPe: cuartos en alquiler en todo el Perú"></div>
 
   <section id="inicio" class="panel">
     <h1>Encuentra o publica tu cuarto</h1>
