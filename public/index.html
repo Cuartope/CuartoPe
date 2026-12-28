@@ -63,12 +63,12 @@
   .estado{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:20px;background:#fdebb8;font-weight:700}
   #aviso,#mensaje{text-align:center;margin:16px}
 
-  /* portada.png; portada.jpg queda de respaldo */
-  #cuenta{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
-  #cuenta::before{content:"";position:absolute;inset:-20px;z-index:-1;background:url(portada.png) center/cover no-repeat,url(portada.jpg) center/cover no-repeat,#bfe0ee;filter:blur(8px) brightness(1.05)}
-  #cuenta .portada{width:100%;max-width:960px;margin:0 auto;aspect-ratio:2096/1184;background:url(portada.png) center/contain no-repeat,url(portada.jpg) center/contain no-repeat}
-  #cuenta .panel{width:calc(100% - 28px);max-width:440px;margin:14px auto;padding:18px;background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(11,42,107,.25)}
-  #cuenta #inicio{background:none;box-shadow:none;padding:0}
+  .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:16px 0;background:url(portada.png) 70% center/cover no-repeat,#bfe0ee}
+  .hero .panel{width:calc(100% - 28px);max-width:440px;margin:0 auto;padding:18px;gap:12px;background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(11,42,107,.25)}
+  .hero #inicio{background:none;box-shadow:none;padding:0}
+  #abajo{max-width:1000px;margin:0 auto;padding:18px;text-align:center}
+  #abajo>img{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:22px}
+  #publico{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:14px;text-align:left}
   #inicio h1{color:#fff;background:var(--mar);font-size:1.6rem;padding:14px;border-radius:16px}
   .ciudades{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   .ciudades span{padding:4px 12px;border-radius:20px;background:#fff;border:1px solid var(--linea);color:var(--mar);font-weight:700;font-size:.95rem}
@@ -78,7 +78,7 @@
 <body>
 
 <div id="cuenta" hidden>
-  <div class="portada" role="img" aria-label="CuartoPe: cuartos en alquiler en todo el Perú"></div>
+  <div class="hero">
 
   <section id="inicio" class="panel">
     <h1>Encuentra o publica tu cuarto</h1>
@@ -115,6 +115,14 @@
     <button id="volver" type="button" class="claro">Volver</button>
   </form>
   <p id="mensaje" role="status"></p>
+  </div>
+
+  <div id="abajo" hidden>
+    <img src="portada.png" alt="Ciudades y cuartos de CuartoPe">
+    <h2>Cuartos disponibles</h2>
+    <p id="avisoPublico" role="status">Cargando…</p>
+    <div id="publico"></div>
+  </div>
 </div>
 
 <div id="app" hidden>
@@ -185,6 +193,8 @@ function mostrar(id) {
   $('app').hidden = true;
   $('cuenta').hidden = false;
   ['inicio', 'elegir', 'acceso'].forEach(x => $(x).hidden = x !== id);
+  $('abajo').hidden = id !== 'inicio';
+  scrollTo(0, 0);
 }
 function verClave(ver) {
   $('clave').type = ver ? 'text' : 'password';
@@ -374,8 +384,17 @@ async function cargar(nuevoModo) {
 }
 ['lugar', 'precio', 'tipoCuarto'].forEach(id => $(id).oninput = filtrar);
 
+// Cuartos aprobados, visibles sin iniciar sesión
+async function cargarPublico() {
+  const { data, error } = await db.from('cuartos').select('*, listing_photos(path, created_at)')
+    .eq('status', 'aprobado').eq('paused', false).order('created_at', { ascending: false });
+  if (error) return $('avisoPublico').textContent = 'No se pudieron cargar los cuartos. Recarga la página.';
+  $('publico').replaceChildren(...data.map(tarjeta));
+  $('avisoPublico').textContent = data.length ? '' : 'Todavía no hay cuartos publicados.';
+}
+
 db.auth.getSession().then(({ data }) => {
-  if (!data.session) return mostrar('inicio');
+  if (!data.session) { mostrar('inicio'); return cargarPublico(); }
   usuario = data.session.user;
   entrar();
 });
