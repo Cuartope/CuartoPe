@@ -3,115 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CuartoPe | Cuartos en alquiler en Huacho</title>
+<meta name="theme-color" content="#0b2a6b">
+<title>CuartoPe | Cuartos en alquiler en todo el Perú</title>
 <style>
+  :root{--mar:#0b2a6b;--sol:#ff8a1f;--tinta:#14213d;--fondo:#f5f7fc;--linea:#e1e6f2}
   *{box-sizing:border-box;margin:0}
-  body{font-family:system-ui,sans-serif;background:#f3f8f9;color:#12343d}
-  header{background:#0f4c5c;color:#fff;padding:20px}
-  .ancho{max-width:1000px;margin:0 auto}
-  h1{font-size:1.7rem;margin:16px 0}
-  nav,.filtros{display:flex;flex-wrap:wrap;gap:10px}
-  nav a{flex:1 1 150px;text-align:center;padding:14px;border-radius:10px;font-weight:700;text-decoration:none;color:#fff;border:2px solid #fff}
-  nav a.publicar{background:#ffc43d;border-color:#ffc43d;color:#12343d}
-  main{padding:20px}
-  .filtros label{flex:1 1 140px;font-weight:600}
-  input{display:block;width:100%;font:inherit;padding:12px;margin-top:6px;border-radius:10px;border:1px solid #9bb8bf}
-  #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;margin-top:20px}
-  article{background:#fff;border:1px solid #d3e3e6;border-radius:14px;overflow:hidden}
-  .fotos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4/3;background:#d9ecef}
-  .fotos img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
-  .texto{padding:14px;line-height:1.5;overflow-wrap:anywhere}
-  .precio{font-size:1.5rem;font-weight:800}
-  details{margin:10px 0;white-space:pre-line}
-  summary{cursor:pointer;font-weight:600;color:#0f4c5c}
-  .whatsapp{display:block;text-align:center;padding:14px;border-radius:10px;background:#0b6b3a;color:#fff;font-weight:700;text-decoration:none}
-  #aviso{margin-top:20px}
-  #cuenta{max-width:420px;margin:0 auto;padding:24px}
-  #cuenta h1{margin:24px 0 16px}
-  #cuenta label{display:block;margin:16px 0 6px;font-weight:600}
-  #cuenta button,#salir{width:100%;font:inherit;margin-top:14px;padding:14px;border-radius:10px;border:2px solid #0f4c5c;background:#0f4c5c;color:#fff;font-weight:700;cursor:pointer}
-  #cuenta button.claro{background:#fff;color:#0f4c5c}
-  #cuenta button.opcion{text-align:left;padding:22px;font-size:1.25rem}
-  .opcion span{display:block;font-size:1rem;font-weight:400;margin-top:6px}
-  #atras,#cambiarL{font:inherit;width:100%;padding:14px;border-radius:10px;border:2px solid #fff;background:#fff;color:#0f4c5c;font-weight:700;cursor:pointer}
-  #salir{border-color:#fff}
-  #cambiarL{margin-bottom:14px;background:#ffc43d;border-color:#ffc43d;color:#12343d}
-  .campo{position:relative}
-  .campo input{margin:0;padding-right:58px}
-  #cuenta #ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:48px;height:48px;margin:0;padding:12px;background:none;border:0;color:#0f4c5c}
+  body{font-family:system-ui,sans-serif;background:var(--fondo);color:var(--tinta);line-height:1.5}
+  [hidden]{display:none!important}
+  button,input{font:inherit}
+  button,.btn{display:block;width:100%;padding:16px;border-radius:14px;border:2px solid var(--mar);background:var(--mar);color:#fff;font-weight:700;font-size:1.1rem;cursor:pointer;text-align:center;text-decoration:none}
+  .claro{background:#fff;color:var(--mar)}
+  input{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid #9bb8bf;background:#fff}
+  label{display:block;font-weight:600;margin-top:14px}
+  label input{margin-top:6px;font-weight:400}
+
+  .portada img{display:block;width:100%;height:auto;max-width:960px;margin:0 auto}
+  .panel{max-width:480px;margin:0 auto;padding:28px 22px 40px;display:grid;gap:16px;text-align:center}
+  .panel label{text-align:left}
+  .panel h1{font-size:1.8rem;line-height:1.2;color:var(--mar)}
+  .panel button{padding:19px;font-size:1.2rem}
+  .panel #ojo{padding:12px}
+  .naranja{background:var(--sol);border-color:var(--sol);color:var(--tinta)}
+  .campo{position:relative;margin-top:6px}
+  .campo input{padding-right:58px}
+  #ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:48px;height:48px;padding:12px;background:none;border:0;color:var(--mar)}
   #ojo svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
   #ojo .raya{display:none}
   #ojo[aria-pressed="true"] .raya{display:inline}
-  [hidden]{display:none!important}
+
+  .barra{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--mar);color:#fff;font-weight:800;font-size:1.25rem}
+  #abrir{width:46px;padding:8px;border:0;background:none;font-size:1.7rem;line-height:1}
+  .avatar{width:44px;height:44px;flex:none;border-radius:50%;background:var(--sol);color:var(--tinta);display:grid;place-items:center;font-weight:800;font-size:1.3rem;object-fit:cover}
+  #velo{position:fixed;inset:0;z-index:3;background:rgba(5,30,36,.55)}
+  #menu{position:fixed;top:0;bottom:0;left:0;z-index:4;width:min(300px,84vw);background:#fff;display:flex;flex-direction:column;gap:10px;padding:20px;overflow-y:auto}
+  .quien{display:flex;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--linea);overflow-wrap:anywhere}
+  #menu .opcion{background:var(--fondo);border-color:var(--fondo);color:var(--tinta);text-align:left}
+  #salir{margin-top:auto;background:#fff;color:#a32020;border-color:#a32020}
+
+  main{max-width:1000px;margin:0 auto;padding:18px}
+  .filtros{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:18px}
+  article{background:#fff;border:1px solid var(--linea);border-radius:18px;overflow:hidden}
+  .fotos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4/3;background:#d9ecef}
+  .fotos img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+  .texto{padding:14px;overflow-wrap:anywhere}
+  .precio{font-size:1.5rem;font-weight:800;color:var(--mar)}
+  details{margin:10px 0;white-space:pre-line}
+  summary{cursor:pointer;font-weight:600;color:var(--mar)}
+  .btn.whatsapp{background:#0b6b3a;border-color:#0b6b3a}
+  .banner{background:var(--mar);color:#fff;padding:26px 20px 46px;border-radius:0 0 28px 28px;text-align:center}
+  .banner h2{font-size:1.7rem;line-height:1.2}
+  .banner b{color:var(--sol)}
+  main{margin-top:-26px}
+  .filtros{background:#fff;padding:4px 14px 14px;border-radius:18px;box-shadow:0 8px 24px rgba(11,42,107,.14)}
+  .filtros label:first-child{grid-column:1/-1}
+  article{box-shadow:0 6px 18px rgba(11,42,107,.09)}
+  video{display:block;width:100%;background:#000;max-height:320px}
+  #menu #opVista{background:var(--sol);border-color:var(--sol)}
+  .estado{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:20px;background:#fdebb8;font-weight:700}
+  #aviso,#mensaje{text-align:center;margin:16px}
 </style>
 </head>
 <body>
-<div id="cuenta">
-  <strong>CuartoPe</strong>
-  <section id="inicio" hidden>
-    <h1>Cuartos en alquiler en Huacho</h1>
-    <button data-ir="loginVendedor">Iniciar como vendedor</button>
+
+<div id="cuenta" hidden>
+  <div class="portada">
+    <img src="portada.jpg" alt="CuartoPe: cuartos en alquiler en todo el Perú">
+  </div>
+
+  <section id="inicio" class="panel">
+    <h1>Encuentra o publica tu cuarto</h1>
     <button data-ir="loginCliente">Iniciar como cliente</button>
+    <button data-ir="loginVendedor" class="naranja">Iniciar como vendedor</button>
     <button data-ir="elegir" class="claro">Registrarse</button>
   </section>
 
-  <section id="elegir" hidden>
+  <section id="elegir" class="panel" hidden>
     <h1>¿Qué quieres ser?</h1>
-    <button class="claro opcion" data-ir="regVendedor">Vendedor<span>Quiero publicar mi cuarto</span></button>
-    <button class="claro opcion" data-ir="regCliente">Cliente<span>Busco un cuarto</span></button>
+    <button data-ir="regVendedor">Vendedor: quiero publicar</button>
+    <button data-ir="regCliente">Cliente: busco cuarto</button>
     <button data-ir="inicio" class="claro">Volver</button>
   </section>
 
-  <form id="acceso" hidden>
+  <form id="acceso" class="panel" hidden>
     <h1 id="titulo"></h1>
-    <div id="nombresV">
-      <label for="nombre">Nombre</label>
-      <input id="nombre" autocomplete="given-name" required maxlength="60">
-      <label for="apellido">Apellido</label>
-      <input id="apellido" autocomplete="family-name" required maxlength="60">
+    <div id="nombres">
+      <label>Nombre<input id="nombre" autocomplete="given-name" required maxlength="60"></label>
+      <label>Apellido<input id="apellido" autocomplete="family-name" required maxlength="60"></label>
     </div>
-    <label for="correo">Correo</label>
-    <input id="correo" type="email" autocomplete="email" required>
-    <label for="clave">Contraseña (mínimo 8 caracteres)</label>
-    <div class="campo">
-      <input id="clave" type="password" minlength="8" required>
-      <button id="ojo" type="button" aria-label="Ver contraseña" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg>
-      </button>
+    <label>Correo<input id="correo" type="email" autocomplete="email" required></label>
+    <div>
+      <label for="clave">Contraseña (mínimo 8 caracteres)</label>
+      <div class="campo">
+        <input id="clave" type="password" minlength="8" required>
+        <button id="ojo" type="button" aria-label="Ver contraseña" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg>
+        </button>
+      </div>
     </div>
     <button id="enviar"></button>
     <button id="volver" type="button" class="claro">Volver</button>
   </form>
-
-  <section id="sesion" hidden>
-    <h1 id="quien"></h1>
-    <button id="seguir"></button>
-    <button id="cambiarS" class="claro" hidden></button>
-    <button id="cerrar" class="claro">Cerrar sesión</button>
-  </section>
-
-  <p id="mensaje" role="status">Cargando…</p>
+  <p id="mensaje" role="status"></p>
 </div>
 
-<div id="cliente" hidden>
-<header>
-  <div class="ancho">
-    <strong>CuartoPe</strong>
-    <h1>Cuartos en alquiler en Huacho</h1>
-    <button id="cambiarL" hidden>Cambiar a vista de vendedor</button>
-    <button id="atras">Volver</button>
+<div id="app" hidden>
+  <header class="barra">
+    <button id="abrir" aria-label="Abrir menú">☰</button>
+    <span>Cuarto<span style="color:var(--sol)">Pe</span></span>
+    <span id="fotoBarra"></span>
+  </header>
+
+  <div id="velo" hidden></div>
+  <nav id="menu" aria-label="Menú" hidden>
+    <div class="quien">
+      <span id="fotoMenu"></span>
+      <div><strong id="nombreMenu"></strong><div id="rolMenu"></div></div>
+    </div>
+    <button class="opcion" id="opVer">Ver cuartos</button>
+    <button class="opcion" id="opBuscar">Buscar cuarto</button>
+    <a class="btn opcion" id="opPublicar" href="publicar.html">Publicar cuarto</a>
+    <button class="opcion" id="opMios">Mis cuartos</button>
+    <button class="opcion" id="opVista">Cambiar vista</button>
     <button id="salir">Cerrar sesión</button>
+  </nav>
+
+  <div class="banner">
+    <h2 id="encabezado"></h2>
+    <p>Cuartos en alquiler en todo el <b>Perú</b></p>
   </div>
-</header>
-<main class="ancho">
-  <div class="filtros">
-    <label>Distrito<input id="distrito" type="search" placeholder="Ejemplo: Huacho"></label>
-    <label>Precio máximo (S/)<input id="precio" type="number" inputmode="numeric" min="0" placeholder="Ejemplo: 400"></label>
-  </div>
-  <p id="aviso" role="status">Cargando cuartos…</p>
-  <div id="lista"></div>
-</main>
+
+  <main>
+    <div class="filtros" id="filtros">
+      <label>¿Dónde buscas?<input id="lugar" type="search" placeholder="Departamento, ciudad o distrito"></label>
+      <label>Precio máximo<input id="precio" type="number" inputmode="numeric" min="0" placeholder="S/ 400"></label>
+      <label>Tipo<input id="tipoCuarto" type="search" placeholder="Cuarto, mini..."></label>
+    </div>
+    <p id="aviso" role="status"></p>
+    <div id="lista"></div>
+  </main>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const db = supabase.createClient(
@@ -120,7 +152,16 @@ const db = supabase.createClient(
 );
 const $ = id => document.getElementById(id);
 const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-let cuartos = null;
+const avisar = texto => $('mensaje').textContent = texto;
+const traducir = m => /invalid login/i.test(m) ? 'Correo o contraseña incorrectos.'
+  : /already registered/i.test(m) ? 'Ese correo ya tiene una cuenta. Inicia sesión.'
+  : /not confirmed/i.test(m) ? 'Primero confirma tu cuenta desde el correo que te enviamos.'
+  : 'Revisa tus datos y tu internet, e inténtalo otra vez.';
+
+let usuario, registrando = false, elegido = 'cliente', modo = 'ver', cuartos = [], turno = 0;
+const rol = () => usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'vendedor' : 'cliente';
+// El dueño de la página puede usar las dos vistas
+const esDueno = () => usuario.email.toLowerCase() === 'ds3637101@gmail.com';
 
 function crear(etiqueta, clase, texto) {
   const e = document.createElement(etiqueta);
@@ -128,108 +169,19 @@ function crear(etiqueta, clase, texto) {
   if (texto) e.textContent = texto;
   return e;
 }
-// Cuenta vistas y toques a WhatsApp
-const registrar = (id, type) =>
-  db.from('listing_events').insert({ listing_id: id, type }).then(() => {});
 
-function tarjeta(c) {
-  const caja = crear('article');
-  const fotos = crear('div', 'fotos');
-  c.listing_photos.sort((a, b) => a.created_at.localeCompare(b.created_at)).forEach((f, i) => {
-    const img = crear('img');
-    img.src = db.storage.from('cuartos').getPublicUrl(f.path).data.publicUrl;
-    img.alt = c.title + ', foto ' + (i + 1);
-    img.loading = 'lazy';
-    fotos.append(img);
-  });
-  const texto = crear('div', 'texto');
-  const mas = crear('details');
-  mas.append(crear('summary', '', 'Ver detalles'),
-    crear('p', '', c.description),
-    crear('p', '', 'Servicios: ' + (c.services.join(', ') || 'no indicados')),
-    crear('p', '', 'Baño propio: ' + (c.private_bath ? 'sí' : 'no') + '. Amoblado: ' + (c.amoblado ? 'sí' : 'no') + '.'),
-    crear('p', '', c.rules ? 'Reglas: ' + c.rules : ''));
-  mas.addEventListener('toggle', () => { if (mas.open) registrar(c.id, 'vista'); }, { once: true });
-  const boton = crear('a', 'whatsapp', 'Contactar por WhatsApp');
-  boton.href = 'https://wa.me/51' + c.whatsapp + '?text=' +
-    encodeURIComponent('Hola, vi en CuartoPe tu anuncio: ' + c.title);
-  boton.target = '_blank';
-  boton.rel = 'noopener';
-  boton.addEventListener('click', () => registrar(c.id, 'whatsapp'));
-  texto.append(
-    crear('p', 'precio', 'S/ ' + c.price + ' al mes'),
-    crear('h2', '', c.title),
-    crear('p', '', c.zone + ' · ' + (c.reference || '')),
-    crear('p', '', c.room_type),
-    mas, boton);
-  caja.append(fotos, texto);
-  return caja;
-}
-
-function filtrar() {
-  if (!cuartos) return;
-  const distrito = simple($('distrito').value);
-  const maximo = Number($('precio').value) || Infinity;
-  const hay = cuartos.filter(c => simple(c.zone).includes(distrito) && c.price <= maximo);
-  $('lista').replaceChildren(...hay.map(tarjeta));
-  $('aviso').textContent = hay.length ? '' :
-    cuartos.length ? 'No hay cuartos con esa búsqueda.' : 'Todavía no hay cuartos publicados.';
-}
-
-async function cargar() {
-  const { data, error } = await db.from('cuartos')
-    .select('*, listing_photos(path, created_at)')
-    .eq('status', 'aprobado').eq('paused', false)
-    .order('created_at', { ascending: false });
-  if (error) {
-    $('aviso').textContent = 'No se pudieron cargar los cuartos. Revisa tu internet y recarga la página.';
-    return;
-  }
-  // Los destacados vigentes van primero
-  const destacado = c => c.featured_until && new Date(c.featured_until) > new Date() ? 1 : 0;
-  cuartos = data.sort((a, b) => destacado(b) - destacado(a));
-  filtrar();
-}
-
-$('distrito').addEventListener('input', filtrar);
-$('precio').addEventListener('input', filtrar);
-
-const avisar = texto => $('mensaje').textContent = texto;
-const traducir = m => /invalid login/i.test(m) ? 'Correo o contraseña incorrectos.'
-  : /already registered/i.test(m) ? 'Ese correo ya tiene una cuenta. Inicia sesión.'
-  : /not confirmed/i.test(m) ? 'Primero confirma tu cuenta desde el correo que te enviamos.'
-  : 'Revisa tus datos y tu internet, e inténtalo otra vez.';
-
-let usuario, registrando = false, elegido = 'cliente';
-const rol = () => usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'vendedor' : 'cliente';
-// El dueño de la página puede usar las dos vistas
-const esDueno = () => usuario.email.toLowerCase() === 'ds3637101@gmail.com';
-const otra = () => rol() === 'vendedor' ? 'cliente' : 'vendedor';
-
-async function usarVista(vista) {
-  if (rol() === vista) return true;
-  const { data, error } = await db.auth.updateUser({ data: { tipo_cuenta: vista } });
-  if (error) { avisar('No se pudo cambiar de vista. Revisa tu internet.'); return false; }
-  usuario = data.user;
-  return true;
-}
-async function cambiarVista() {
-  if (!await usarVista(otra())) return alert('No se pudo cambiar de vista. Revisa tu internet.');
-  if (rol() === 'vendedor') verSesion();
-  else verLista();
-}
-
+/* Cuenta */
 function mostrar(id) {
-  $('cliente').hidden = true;
+  $('app').hidden = true;
   $('cuenta').hidden = false;
-  ['inicio', 'elegir', 'acceso', 'sesion'].forEach(x => $(x).hidden = x !== id);
+  ['inicio', 'elegir', 'acceso'].forEach(x => $(x).hidden = x !== id);
 }
 function verClave(ver) {
   $('clave').type = ver ? 'text' : 'password';
   $('ojo').setAttribute('aria-pressed', ver);
   $('ojo').setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Ver contraseña');
 }
-$('ojo').addEventListener('click', () => verClave($('clave').type === 'password'));
+$('ojo').onclick = () => verClave($('clave').type === 'password');
 
 function ir(destino) {
   avisar('');
@@ -238,35 +190,22 @@ function ir(destino) {
   elegido = destino.endsWith('Vendedor') ? 'vendedor' : 'cliente';
   $('titulo').textContent = registrando ? 'Registro de ' + elegido : 'Entrar como ' + elegido;
   $('enviar').textContent = registrando ? 'Crear cuenta' : 'Iniciar sesión';
-  $('nombresV').hidden = !registrando;
+  $('nombres').hidden = !registrando;
   $('nombre').disabled = $('apellido').disabled = !registrando;
   verClave(false);
   mostrar('acceso');
 }
-document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
-$('volver').addEventListener('click', () => ir(registrando ? 'elegir' : 'inicio'));
+document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+$('volver').onclick = () => ir(registrando ? 'elegir' : 'inicio');
 
-function verLista() {
-  $('cuenta').hidden = true;
-  $('cliente').hidden = false;
-  $('cambiarL').hidden = !esDueno();
-  cargar();
+async function usarVista(vista) {
+  if (rol() === vista) return true;
+  const { data, error } = await db.auth.updateUser({ data: { tipo_cuenta: vista } });
+  if (!error) usuario = data.user;
+  return !error;
 }
-function verSesion() {
-  $('quien').textContent = 'Sesión de ' + rol();
-  $('seguir').textContent = rol() === 'vendedor' ? 'Publicar mi cuarto' : 'Ver cuartos';
-  $('cambiarS').textContent = 'Cambiar a vista de ' + otra();
-  $('cambiarS').hidden = !esDueno();
-  mostrar('sesion');
-}
-$('cambiarL').addEventListener('click', cambiarVista);
-$('cambiarS').addEventListener('click', cambiarVista);
-$('seguir').addEventListener('click', () =>
-  rol() === 'vendedor' ? location.href = 'publicar.html' : verLista());
-$('atras').addEventListener('click', verSesion);
 
-// Vendedor y cliente: correo y contraseña
-$('acceso').addEventListener('submit', async e => {
+$('acceso').onsubmit = async e => {
   e.preventDefault();
   const datos = { email: $('correo').value.trim(), password: $('clave').value };
   $('enviar').disabled = true;
@@ -283,30 +222,152 @@ $('acceso').addEventListener('submit', async e => {
   if (!data.session) return avisar('Revisa tu correo y abre el enlace para confirmar tu cuenta.');
   usuario = data.user;
   if (esDueno()) {
-    if (!await usarVista(elegido)) return;
+    if (!await usarVista(elegido)) return avisar('No se pudo cambiar de vista. Inténtalo otra vez.');
   } else if (rol() !== elegido) {
     const real = rol();
     await db.auth.signOut();
     return avisar('Esta cuenta es de ' + real + '. Vuelve y elige Iniciar como ' + real + '.');
   }
   avisar('');
+  $('clave').value = '';
   if (rol() === 'vendedor') return location.href = 'publicar.html';
-  verLista();
-});
+  entrar();
+};
 
-async function cerrar() {
+/* App */
+function avatar() {
+  const m = usuario.user_metadata;
+  const url = m.foto_url || m.avatar_url;
+  const e = crear(url ? 'img' : 'span', 'avatar', url ? '' : (m.nombre || usuario.email)[0].toUpperCase());
+  if (url) { e.src = url; e.alt = 'Tu foto de perfil'; }
+  return e;
+}
+function menu(abierto) {
+  $('menu').hidden = $('velo').hidden = !abierto;
+}
+$('abrir').onclick = () => menu(true);
+$('velo').onclick = () => menu(false);
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+
+function entrar() {
+  const m = usuario.user_metadata, vende = rol() === 'vendedor';
+  $('cuenta').hidden = true;
+  $('app').hidden = false;
+  $('fotoBarra').replaceChildren(avatar());
+  $('fotoMenu').replaceChildren(avatar());
+  $('nombreMenu').textContent = [m.nombre, m.apellido].filter(Boolean).join(' ') || usuario.email;
+  $('rolMenu').textContent = vende ? 'Vendedor' : 'Cliente';
+  $('opVer').hidden = $('opBuscar').hidden = vende;
+  $('opPublicar').hidden = $('opMios').hidden = !vende;
+  $('opVista').hidden = !esDueno();
+  $('opVista').textContent = 'Cambiar a vista de ' + (vende ? 'cliente' : 'vendedor');
+  cargar(vende ? 'mios' : 'ver');
+}
+$('opVer').onclick = () => { menu(false); cargar('ver'); };
+$('opBuscar').onclick = () => { menu(false); cargar('ver'); $('lugar').focus(); };
+$('opMios').onclick = () => { menu(false); cargar('mios'); };
+$('opVista').onclick = async () => {
+  if (!await usarVista(rol() === 'vendedor' ? 'cliente' : 'vendedor'))
+    return alert('No se pudo cambiar de vista. Revisa tu internet.');
+  menu(false);
+  entrar();
+};
+$('salir').onclick = async () => {
   await db.auth.signOut();
   location.href = 'index.html';
+};
+
+/* Cuartos */
+// Cuenta vistas y toques a WhatsApp
+const registrar = (id, type) =>
+  db.from('listing_events').insert({ listing_id: id, type }).then(() => {});
+
+function tarjeta(c) {
+  const caja = crear('article'), fotos = crear('div', 'fotos'), texto = crear('div', 'texto');
+  c.listing_photos.sort((a, b) => a.created_at.localeCompare(b.created_at)).forEach((f, i) => {
+    const img = crear('img');
+    img.src = db.storage.from('cuartos').getPublicUrl(f.path).data.publicUrl;
+    img.alt = c.title + ', foto ' + (i + 1);
+    img.loading = 'lazy';
+    fotos.append(img);
+  });
+  const archivo = ruta => db.storage.from('cuartos').getPublicUrl(ruta).data.publicUrl;
+  let video = '';
+  if (c.video_path) {
+    video = crear('video');
+    video.src = archivo(c.video_path);
+    video.controls = true;
+    video.preload = 'metadata';
+  }
+  texto.append(crear('p', 'precio', 'S/ ' + c.price + ' al mes'), crear('h3', '', c.title),
+    crear('p', '', [c.zone, c.city, c.department].filter(Boolean).join(', ')),
+    crear('p', '', c.reference || ''), crear('p', '', c.room_type));
+  const mas = crear('details');
+  mas.append(crear('summary', '', 'Ver detalles'),
+    crear('p', '', c.description),
+    crear('p', '', 'Servicios: ' + (c.services.join(', ') || 'no indicados')),
+    crear('p', '', 'Baño propio: ' + (c.private_bath ? 'sí' : 'no') + '. Amoblado: ' + (c.amoblado ? 'sí' : 'no') + '.'),
+    crear('p', '', c.rules ? 'Reglas: ' + c.rules : ''));
+  texto.append(mas);
+  if (modo === 'mios') {
+    const estados = { pendiente: 'En revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
+    texto.append(crear('span', 'estado', c.paused ? 'Pausado' : estados[c.status]));
+  } else {
+    mas.addEventListener('toggle', () => { if (mas.open) registrar(c.id, 'vista'); }, { once: true });
+    const boton = crear('a', 'btn whatsapp', 'Contactar por WhatsApp');
+    boton.href = 'https://wa.me/51' + c.whatsapp + '?text=' +
+      encodeURIComponent('Hola, vi en CuartoPe tu anuncio: ' + c.title);
+    boton.target = '_blank';
+    boton.rel = 'noopener';
+    boton.onclick = () => registrar(c.id, 'whatsapp');
+    texto.append(boton);
+  }
+  caja.append(fotos, video, texto);
+  return caja;
 }
-$('salir').addEventListener('click', cerrar);
-$('cerrar').addEventListener('click', cerrar);
+
+function filtrar() {
+  const valor = id => modo === 'ver' ? simple($(id).value) : '';
+  const lugar = valor('lugar'), tipo = valor('tipoCuarto');
+  const maximo = (modo === 'ver' && Number($('precio').value)) || Infinity;
+  const hay = cuartos.filter(c => simple([c.department, c.city, c.zone].join(' ')).includes(lugar)
+    && simple(c.room_type).includes(tipo) && c.price <= maximo);
+  $('lista').replaceChildren(...hay.map(tarjeta));
+  $('aviso').textContent = hay.length ? ''
+    : cuartos.length ? 'No hay cuartos con esa búsqueda.'
+    : modo === 'mios' ? 'Aún no tienes cuartos. Abre el menú y elige Publicar cuarto.'
+    : 'Todavía no hay cuartos publicados.';
+}
+
+async function cargar(nuevoModo) {
+  modo = nuevoModo;
+  const mio = ++turno;
+  $('encabezado').textContent = modo === 'mios' ? 'Mis cuartos' : 'Cuartos disponibles';
+  $('filtros').hidden = modo === 'mios';
+  $('lista').replaceChildren();
+  $('aviso').textContent = 'Cargando…';
+  let consulta = db.from('cuartos').select('*, listing_photos(path, created_at)')
+    .order('created_at', { ascending: false });
+  consulta = modo === 'mios'
+    ? consulta.eq('owner_id', usuario.id)
+    : consulta.eq('status', 'aprobado').eq('paused', false);
+  const { data, error } = await consulta;
+  if (mio !== turno) return;
+  if (error) {
+    $('aviso').textContent = 'No se pudieron cargar los cuartos. Revisa tu internet y recarga la página.';
+    return;
+  }
+  // Los destacados vigentes van primero
+  const destacado = c => c.featured_until && new Date(c.featured_until) > new Date() ? 1 : 0;
+  cuartos = data.sort((a, b) => destacado(b) - destacado(a));
+  filtrar();
+}
+['lugar', 'precio', 'tipoCuarto'].forEach(id => $(id).oninput = filtrar);
 
 db.auth.getSession().then(({ data }) => {
-  avisar('');
   if (!data.session) return mostrar('inicio');
   usuario = data.session.user;
-  if (rol() === 'vendedor') verSesion();
-  else verLista();
+  entrar();
 });
 </script>
 </body>
