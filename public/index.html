@@ -63,24 +63,28 @@
   .estado{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:20px;background:#fdebb8;font-weight:700}
   #aviso,#mensaje{text-align:center;margin:16px}
 
-  #cuenta{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:20px 16px;
-    background:linear-gradient(rgba(5,18,52,0),rgba(5,18,52,.15)),url(portada.png) 70% center/cover no-repeat,url(portada.jpg) 70% center/cover no-repeat,#0b2a6b}
-  #cuenta .panel{width:100%;max-width:440px;margin:0 auto;padding:24px 20px;background:#fff;border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
-  #cuenta #inicio{background:none;box-shadow:none;padding:0}
-  #inicio h1{color:#fff;font-size:2.1rem;margin-bottom:8px;padding:10px 14px;border-radius:18px;background:rgba(11,42,107,.72)}
-  #inicio button{box-shadow:0 6px 18px rgba(0,0,0,.35)}
-  #inicio .claro{border-color:#fff}
-  #mensaje:not(:empty){max-width:440px;width:100%;margin:12px auto 0;padding:12px;background:#fff;border-radius:12px}
+  #cuenta{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;background:#fdfaf5}
+  #cuenta .portada img{width:100%;height:auto;max-height:62vh;object-fit:contain}
+  #cuenta .panel{width:100%;max-width:480px;margin:0 auto;padding:18px 18px 28px}
+  #inicio h1{color:#fff;background:var(--mar);font-size:1.6rem;padding:14px;border-radius:16px}
+  .ciudades{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .ciudades span{padding:4px 12px;border-radius:20px;background:#fff;border:1px solid var(--linea);color:var(--mar);font-weight:700;font-size:.95rem}
+  #mensaje:not(:empty){margin:0 18px 18px}
 </style>
 </head>
 <body>
 
 <div id="cuenta" hidden>
+  <div class="portada">
+    <img src="portada.png" alt="CuartoPe: cuartos en alquiler en todo el Perú">
+  </div>
+
   <section id="inicio" class="panel">
     <h1>Encuentra o publica tu cuarto</h1>
     <button data-ir="loginCliente">Iniciar como cliente</button>
     <button data-ir="loginVendedor" class="naranja">Iniciar como vendedor</button>
     <button data-ir="elegir" class="claro">Registrarse</button>
+    <div class="ciudades"><span>📍 Lima</span><span>📍 Barranca</span><span>📍 Trujillo</span><span>📍 Chiclayo</span><span>📍 Piura</span><span>📍 Arequipa</span><span>📍 Cusco</span><span>📍 y más</span></div>
   </section>
 
   <section id="elegir" class="panel" hidden>
