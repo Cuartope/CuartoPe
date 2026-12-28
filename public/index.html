@@ -33,8 +33,9 @@
   #cuenta button.claro{background:#fff;color:#0f4c5c}
   #cuenta button.opcion{text-align:left;padding:22px;font-size:1.25rem}
   .opcion span{display:block;font-size:1rem;font-weight:400;margin-top:6px}
-  #atras{font:inherit;width:100%;padding:14px;border-radius:10px;border:2px solid #fff;background:#fff;color:#0f4c5c;font-weight:700;cursor:pointer}
+  #atras,#cambiarL{font:inherit;width:100%;padding:14px;border-radius:10px;border:2px solid #fff;background:#fff;color:#0f4c5c;font-weight:700;cursor:pointer}
   #salir{border-color:#fff}
+  #cambiarL{margin-bottom:14px;background:#ffc43d;border-color:#ffc43d;color:#12343d}
   .campo{position:relative}
   .campo input{margin:0;padding-right:58px}
   #cuenta #ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:48px;height:48px;margin:0;padding:12px;background:none;border:0;color:#0f4c5c}
@@ -85,6 +86,7 @@
   <section id="sesion" hidden>
     <h1 id="quien"></h1>
     <button id="seguir"></button>
+    <button id="cambiarS" class="claro" hidden></button>
     <button id="cerrar" class="claro">Cerrar sesión</button>
   </section>
 
@@ -96,6 +98,7 @@
   <div class="ancho">
     <strong>CuartoPe</strong>
     <h1>Cuartos en alquiler en Huacho</h1>
+    <button id="cambiarL" hidden>Cambiar a vista de vendedor</button>
     <button id="atras">Volver</button>
     <button id="salir">Cerrar sesión</button>
   </div>
@@ -199,6 +202,22 @@ const traducir = m => /invalid login/i.test(m) ? 'Correo o contraseña incorrect
 
 let usuario, registrando = false, elegido = 'cliente';
 const rol = () => usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'vendedor' : 'cliente';
+// El dueño de la página puede usar las dos vistas
+const esDueno = () => usuario.email.toLowerCase() === 'ds3637101@gmail.com';
+const otra = () => rol() === 'vendedor' ? 'cliente' : 'vendedor';
+
+async function usarVista(vista) {
+  if (rol() === vista) return true;
+  const { data, error } = await db.auth.updateUser({ data: { tipo_cuenta: vista } });
+  if (error) { avisar('No se pudo cambiar de vista. Revisa tu internet.'); return false; }
+  usuario = data.user;
+  return true;
+}
+async function cambiarVista() {
+  if (!await usarVista(otra())) return alert('No se pudo cambiar de vista. Revisa tu internet.');
+  if (rol() === 'vendedor') verSesion();
+  else verLista();
+}
 
 function mostrar(id) {
   $('cliente').hidden = true;
@@ -230,13 +249,18 @@ $('volver').addEventListener('click', () => ir(registrando ? 'elegir' : 'inicio'
 function verLista() {
   $('cuenta').hidden = true;
   $('cliente').hidden = false;
+  $('cambiarL').hidden = !esDueno();
   cargar();
 }
 function verSesion() {
   $('quien').textContent = 'Sesión de ' + rol();
   $('seguir').textContent = rol() === 'vendedor' ? 'Publicar mi cuarto' : 'Ver cuartos';
+  $('cambiarS').textContent = 'Cambiar a vista de ' + otra();
+  $('cambiarS').hidden = !esDueno();
   mostrar('sesion');
 }
+$('cambiarL').addEventListener('click', cambiarVista);
+$('cambiarS').addEventListener('click', cambiarVista);
 $('seguir').addEventListener('click', () =>
   rol() === 'vendedor' ? location.href = 'publicar.html' : verLista());
 $('atras').addEventListener('click', verSesion);
@@ -258,7 +282,9 @@ $('acceso').addEventListener('submit', async e => {
     return avisar('Ese correo ya tiene una cuenta. Vuelve e inicia sesión.');
   if (!data.session) return avisar('Revisa tu correo y abre el enlace para confirmar tu cuenta.');
   usuario = data.user;
-  if (rol() !== elegido) {
+  if (esDueno()) {
+    if (!await usarVista(elegido)) return;
+  } else if (rol() !== elegido) {
     const real = rol();
     await db.auth.signOut();
     return avisar('Esta cuenta es de ' + real + '. Vuelve y elige Iniciar como ' + real + '.');
