@@ -47,14 +47,28 @@
 <body>
 <div id="cuenta">
   <strong>CuartoPe</strong>
+  <section id="inicio" hidden>
+    <h1>Cuartos en alquiler en Huacho</h1>
+    <button data-ir="loginVendedor">Iniciar como vendedor</button>
+    <button data-ir="loginCliente">Iniciar como cliente</button>
+    <button data-ir="elegir" class="claro">Registrarse</button>
+  </section>
+
   <section id="elegir" hidden>
-    <h1>¿Cómo quieres entrar?</h1>
-    <button class="claro opcion" data-tipo="vendedor">Soy vendedor<span>Tengo un cuarto y quiero publicarlo</span></button>
-    <button class="claro opcion" data-tipo="cliente">Soy cliente<span>Busco un cuarto para alquilar</span></button>
+    <h1>¿Qué quieres ser?</h1>
+    <button class="claro opcion" data-ir="regVendedor">Vendedor<span>Quiero publicar mi cuarto</span></button>
+    <button class="claro opcion" data-ir="regCliente">Cliente<span>Busco un cuarto</span></button>
+    <button data-ir="inicio" class="claro">Volver</button>
   </section>
 
   <form id="acceso" hidden>
     <h1 id="titulo"></h1>
+    <div id="nombresV">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" autocomplete="given-name" required maxlength="60">
+      <label for="apellido">Apellido</label>
+      <input id="apellido" autocomplete="family-name" required maxlength="60">
+    </div>
     <label for="correo">Correo</label>
     <input id="correo" type="email" autocomplete="email" required>
     <label for="clave">Contraseña (mínimo 8 caracteres)</label>
@@ -64,9 +78,20 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg>
       </button>
     </div>
-    <button id="enviar" value="entrar">Iniciar sesión</button>
-    <button id="crear" value="crear" class="claro">Crear cuenta</button>
+    <button id="enviar"></button>
     <button id="volver" type="button" class="claro">Volver</button>
+  </form>
+
+  <form id="google" hidden>
+    <h1 id="tituloG"></h1>
+    <div id="nombresC">
+      <label for="nombreC">Nombre</label>
+      <input id="nombreC" autocomplete="given-name" required maxlength="60">
+      <label for="apellidoC">Apellido</label>
+      <input id="apellidoC" autocomplete="family-name" required maxlength="60">
+    </div>
+    <button>Continuar con Google</button>
+    <button id="volverG" type="button" class="claro">Volver</button>
   </form>
 
   <section id="sesion" hidden>
@@ -179,16 +204,18 @@ $('distrito').addEventListener('input', filtrar);
 $('precio').addEventListener('input', filtrar);
 
 const avisar = texto => $('mensaje').textContent = texto;
-let tipo = null; // null = iniciar sesión
 const traducir = m => /invalid login/i.test(m) ? 'Correo o contraseña incorrectos.'
   : /already registered/i.test(m) ? 'Ese correo ya tiene una cuenta. Inicia sesión.'
   : /not confirmed/i.test(m) ? 'Primero confirma tu cuenta desde el correo que te enviamos.'
   : 'Revisa tus datos y tu internet, e inténtalo otra vez.';
 
+let usuario, registrando = false;
+const rol = () => usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'vendedor' : 'cliente';
+
 function mostrar(id) {
   $('cliente').hidden = true;
   $('cuenta').hidden = false;
-  ['elegir', 'acceso', 'sesion'].forEach(x => $(x).hidden = x !== id);
+  ['inicio', 'elegir', 'acceso', 'google', 'sesion'].forEach(x => $(x).hidden = x !== id);
 }
 function verClave(ver) {
   $('clave').type = ver ? 'text' : 'password';
@@ -197,17 +224,27 @@ function verClave(ver) {
 }
 $('ojo').addEventListener('click', () => verClave($('clave').type === 'password'));
 
-document.querySelectorAll('.opcion').forEach(boton => boton.addEventListener('click', () => {
-  tipo = boton.dataset.tipo;
-  $('titulo').textContent = 'Soy ' + tipo;
-  verClave(false);
+function ir(destino) {
   avisar('');
-  mostrar('acceso');
-}));
-$('volver').addEventListener('click', () => { avisar(''); mostrar('elegir'); });
-
-let usuario;
-const rol = () => usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'vendedor' : 'cliente';
+  if (destino === 'inicio' || destino === 'elegir') return mostrar(destino);
+  registrando = destino.startsWith('reg');
+  if (destino.endsWith('Vendedor')) {
+    $('titulo').textContent = registrando ? 'Registro de vendedor' : 'Entrar como vendedor';
+    $('enviar').textContent = registrando ? 'Crear cuenta' : 'Iniciar sesión';
+    $('nombresV').hidden = !registrando;
+    $('nombre').disabled = $('apellido').disabled = !registrando;
+    verClave(false);
+    mostrar('acceso');
+  } else {
+    $('tituloG').textContent = registrando ? 'Registro de cliente' : 'Entrar como cliente';
+    $('nombresC').hidden = !registrando;
+    $('nombreC').disabled = $('apellidoC').disabled = !registrando;
+    mostrar('google');
+  }
+}
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
+$('volver').addEventListener('click', () => ir(registrando ? 'elegir' : 'inicio'));
+$('volverG').addEventListener('click', () => ir(registrando ? 'elegir' : 'inicio'));
 
 function verLista() {
   $('cuenta').hidden = true;
@@ -223,37 +260,39 @@ $('seguir').addEventListener('click', () =>
   rol() === 'vendedor' ? location.href = 'publicar.html' : verLista());
 $('atras').addEventListener('click', verSesion);
 
+// Vendedor: correo y contraseña
 $('acceso').addEventListener('submit', async e => {
   e.preventDefault();
-  const nueva = e.submitter && e.submitter.value === 'crear';
   const datos = { email: $('correo').value.trim(), password: $('clave').value };
-  $('enviar').disabled = $('crear').disabled = true;
+  $('enviar').disabled = true;
   avisar('Un momento…');
-  const { data, error } = nueva
+  const { data, error } = registrando
     ? await db.auth.signUp({ ...datos, options: {
-        data: { tipo_cuenta: tipo }, emailRedirectTo: location.origin + '/' } })
+        data: { tipo_cuenta: 'vendedor', nombre: $('nombre').value.trim(), apellido: $('apellido').value.trim() },
+        emailRedirectTo: location.origin + '/' } })
     : await db.auth.signInWithPassword(datos);
-  $('enviar').disabled = $('crear').disabled = false;
+  $('enviar').disabled = false;
   if (error) return avisar(traducir(error.message));
-  // Supabase no da error si el correo ya existe: devuelve un usuario sin identidades
-  if (nueva && data.user.identities && !data.user.identities.length)
-    return avisar('Ese correo ya tiene una cuenta. Usa Iniciar sesión.');
-  if (!data.session) return avisar('Revisa tu correo y abre el enlace para confirmar tu cuenta de ' + tipo + '.');
+  if (registrando && data.user.identities && !data.user.identities.length)
+    return avisar('Ese correo ya tiene una cuenta. Vuelve e inicia sesión.');
+  if (!data.session) return avisar('Revisa tu correo y abre el enlace para confirmar tu cuenta.');
   usuario = data.user;
-  // Cuentas antiguas sin rol: se guarda el elegido
-  if (!usuario.user_metadata.tipo_cuenta) {
-    const cambio = await db.auth.updateUser({ data: { tipo_cuenta: tipo } });
-    if (cambio.error) { await db.auth.signOut(); return avisar(traducir(cambio.error.message)); }
-    usuario = cambio.data.user;
-  }
-  if (rol() !== tipo) {
-    const real = rol();
+  if (rol() !== 'vendedor') {
     await db.auth.signOut();
-    return avisar('Esta cuenta es de ' + real + '. Presiona Volver y elige Soy ' + real + '.');
+    return avisar('Esta cuenta es de cliente. Vuelve y elige Iniciar como cliente.');
   }
-  avisar('');
-  if (rol() === 'vendedor') return location.href = 'publicar.html';
-  verLista();
+  location.href = 'publicar.html';
+});
+
+// Cliente: Google. Los nombres se guardan mientras se va a Google y se regresa
+$('google').addEventListener('submit', async e => {
+  e.preventDefault();
+  sessionStorage.setItem('cliente', JSON.stringify(registrando
+    ? { nombre: $('nombreC').value.trim(), apellido: $('apellidoC').value.trim() } : {}));
+  avisar('Abriendo Google…');
+  const { error } = await db.auth.signInWithOAuth({
+    provider: 'google', options: { redirectTo: location.origin + '/' } });
+  if (error) avisar('No se pudo abrir Google. Inténtalo otra vez.');
 });
 
 async function cerrar() {
@@ -263,12 +302,26 @@ async function cerrar() {
 $('salir').addEventListener('click', cerrar);
 $('cerrar').addEventListener('click', cerrar);
 
-db.auth.getSession().then(({ data }) => {
+const falloGoogle = /error=/.test(location.search + location.hash);
+
+db.auth.getSession().then(async ({ data }) => {
   avisar('');
-  if (!data.session) return mostrar('elegir');
+  const pendiente = JSON.parse(sessionStorage.getItem('cliente') || 'null');
+  sessionStorage.removeItem('cliente');
+  if (!data.session) {
+    mostrar('inicio');
+    if (falloGoogle) avisar('No se pudo entrar con Google. Inténtalo otra vez.');
+    return;
+  }
   usuario = data.session.user;
-  if (rol() === 'vendedor') verSesion();
-  else verLista();
+  if (pendiente && !usuario.user_metadata.tipo_cuenta) {
+    const cambio = await db.auth.updateUser({ data: { tipo_cuenta: 'cliente', ...pendiente } });
+    if (!cambio.error) usuario = cambio.data.user;
+  }
+  if (rol() === 'vendedor') {
+    verSesion();
+    if (pendiente) avisar('Este correo ya es de una cuenta de vendedor.');
+  } else verLista();
 });
 </script>
 </body>
