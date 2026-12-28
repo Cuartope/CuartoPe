@@ -33,6 +33,7 @@
   #cuenta button.claro{background:#fff;color:#0f4c5c}
   #cuenta button.opcion{text-align:left;padding:22px;font-size:1.25rem}
   .opcion span{display:block;font-size:1rem;font-weight:400;margin-top:6px}
+  #atras{font:inherit;width:100%;padding:14px;border-radius:10px;border:2px solid #fff;background:#fff;color:#0f4c5c;font-weight:700;cursor:pointer}
   #salir{border-color:#fff}
   .campo{position:relative}
   .campo input{margin:0;padding-right:58px}
@@ -47,10 +48,9 @@
 <div id="cuenta">
   <strong>CuartoPe</strong>
   <section id="elegir" hidden>
-    <h1>Crea tu cuenta</h1>
+    <h1>¿Cómo quieres entrar?</h1>
     <button class="claro opcion" data-tipo="vendedor">Soy vendedor<span>Tengo un cuarto y quiero publicarlo</span></button>
     <button class="claro opcion" data-tipo="cliente">Soy cliente<span>Busco un cuarto para alquilar</span></button>
-    <button id="yaTengo">Ya tengo cuenta: iniciar sesión</button>
   </section>
 
   <form id="acceso" hidden>
@@ -64,9 +64,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg>
       </button>
     </div>
-    <button id="enviar"></button>
+    <button id="enviar" value="entrar">Iniciar sesión</button>
+    <button id="crear" value="crear" class="claro">Crear cuenta</button>
     <button id="volver" type="button" class="claro">Volver</button>
   </form>
+
+  <section id="sesion" hidden>
+    <h1 id="quien"></h1>
+    <button id="seguir"></button>
+    <button id="cerrar" class="claro">Cerrar sesión</button>
+  </section>
 
   <p id="mensaje" role="status">Cargando…</p>
 </div>
@@ -76,6 +83,7 @@
   <div class="ancho">
     <strong>CuartoPe</strong>
     <h1>Cuartos en alquiler en Huacho</h1>
+    <button id="atras">Volver</button>
     <button id="salir">Cerrar sesión</button>
   </div>
 </header>
@@ -177,17 +185,11 @@ const traducir = m => /invalid login/i.test(m) ? 'Correo o contraseña incorrect
   : /not confirmed/i.test(m) ? 'Primero confirma tu cuenta desde el correo que te enviamos.'
   : 'Revisa tus datos y tu internet, e inténtalo otra vez.';
 
-function entrar(usuario) {
-  if (usuario.user_metadata.tipo_cuenta === 'vendedor') return location.replace('publicar.html');
-  $('cuenta').hidden = true;
-  $('cliente').hidden = false;
-  cargar();
-}
-
 function mostrar(id) {
-  ['elegir', 'acceso'].forEach(x => $(x).hidden = x !== id);
+  $('cliente').hidden = true;
+  $('cuenta').hidden = false;
+  ['elegir', 'acceso', 'sesion'].forEach(x => $(x).hidden = x !== id);
 }
-
 function verClave(ver) {
   $('clave').type = ver ? 'text' : 'password';
   $('ojo').setAttribute('aria-pressed', ver);
@@ -195,45 +197,78 @@ function verClave(ver) {
 }
 $('ojo').addEventListener('click', () => verClave($('clave').type === 'password'));
 
-function abrirFormulario(nuevoTipo) {
+document.querySelectorAll('.opcion').forEach(boton => boton.addEventListener('click', () => {
+  tipo = boton.dataset.tipo;
+  $('titulo').textContent = 'Soy ' + tipo;
   verClave(false);
-  tipo = nuevoTipo;
-  $('titulo').textContent = tipo ? 'Nueva cuenta de ' + tipo : 'Iniciar sesión';
-  $('enviar').textContent = tipo ? 'Crear cuenta de ' + tipo : 'Iniciar sesión';
-  $('clave').autocomplete = tipo ? 'new-password' : 'current-password';
   avisar('');
   mostrar('acceso');
-}
-
-document.querySelectorAll('.opcion').forEach(boton =>
-  boton.addEventListener('click', () => abrirFormulario(boton.dataset.tipo)));
-$('yaTengo').addEventListener('click', () => abrirFormulario(null));
+}));
 $('volver').addEventListener('click', () => { avisar(''); mostrar('elegir'); });
+
+let usuario;
+const rol = () => usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'vendedor' : 'cliente';
+
+function verLista() {
+  $('cuenta').hidden = true;
+  $('cliente').hidden = false;
+  cargar();
+}
+function verSesion() {
+  $('quien').textContent = 'Sesión de ' + rol();
+  $('seguir').textContent = rol() === 'vendedor' ? 'Publicar mi cuarto' : 'Ver cuartos';
+  mostrar('sesion');
+}
+$('seguir').addEventListener('click', () =>
+  rol() === 'vendedor' ? location.href = 'publicar.html' : verLista());
+$('atras').addEventListener('click', verSesion);
+
 $('acceso').addEventListener('submit', async e => {
   e.preventDefault();
+  const nueva = e.submitter && e.submitter.value === 'crear';
   const datos = { email: $('correo').value.trim(), password: $('clave').value };
-  $('enviar').disabled = true;
+  $('enviar').disabled = $('crear').disabled = true;
   avisar('Un momento…');
-  const { data, error } = tipo
+  const { data, error } = nueva
     ? await db.auth.signUp({ ...datos, options: {
-        data: { tipo_cuenta: tipo },
-        emailRedirectTo: location.origin + '/' } })
+        data: { tipo_cuenta: tipo }, emailRedirectTo: location.origin + '/' } })
     : await db.auth.signInWithPassword(datos);
-  $('enviar').disabled = false;
+  $('enviar').disabled = $('crear').disabled = false;
   if (error) return avisar(traducir(error.message));
-  if (data.session) return entrar(data.user);
-  avisar('Revisa tu correo y abre el enlace para confirmar tu cuenta de ' + tipo + '.');
+  // Supabase no da error si el correo ya existe: devuelve un usuario sin identidades
+  if (nueva && data.user.identities && !data.user.identities.length)
+    return avisar('Ese correo ya tiene una cuenta. Usa Iniciar sesión.');
+  if (!data.session) return avisar('Revisa tu correo y abre el enlace para confirmar tu cuenta de ' + tipo + '.');
+  usuario = data.user;
+  // Cuentas antiguas sin rol: se guarda el elegido
+  if (!usuario.user_metadata.tipo_cuenta) {
+    const cambio = await db.auth.updateUser({ data: { tipo_cuenta: tipo } });
+    if (cambio.error) { await db.auth.signOut(); return avisar(traducir(cambio.error.message)); }
+    usuario = cambio.data.user;
+  }
+  if (rol() !== tipo) {
+    const real = rol();
+    await db.auth.signOut();
+    return avisar('Esta cuenta es de ' + real + '. Presiona Volver y elige Soy ' + real + '.');
+  }
+  avisar('');
+  if (rol() === 'vendedor') return location.href = 'publicar.html';
+  verLista();
 });
 
-$('salir').addEventListener('click', async () => {
+async function cerrar() {
   await db.auth.signOut();
-  location.reload();
-});
+  location.href = 'index.html';
+}
+$('salir').addEventListener('click', cerrar);
+$('cerrar').addEventListener('click', cerrar);
 
 db.auth.getSession().then(({ data }) => {
   avisar('');
-  if (data.session) entrar(data.session.user);
-  else mostrar('elegir');
+  if (!data.session) return mostrar('elegir');
+  usuario = data.session.user;
+  if (rol() === 'vendedor') verSesion();
+  else verLista();
 });
 </script>
 </body>
