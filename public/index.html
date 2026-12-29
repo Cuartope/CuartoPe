@@ -395,8 +395,11 @@ function tarjeta(c) {
     crear('p', '', 'Servicios: ' + (c.services.join(', ') || 'no indicados')),
     crear('p', '', 'Baño propio: ' + (c.private_bath ? 'sí' : 'no') + '. Amoblado: ' + (c.amoblado ? 'sí' : 'no') + '.'),
     crear('p', '', c.rules ? 'Reglas: ' + c.rules : ''));
-  if (seccionDe(c) === 'terreno')
-    mas.replaceChildren(mas.firstChild, crear('p', '', c.description), crear('p', '', c.rules ? 'Condiciones: ' + c.rules : ''));
+  if (seccionDe(c) !== 'alquiler')
+    mas.replaceChildren(mas.firstChild, crear('p', '', c.description),
+      ...Object.entries(c.detalles || {}).map(([k, v]) => crear('p', '', k + ': ' + v)),
+      crear('p', '', c.services.length ? 'Servicios: ' + c.services.join(', ') : ''),
+      crear('p', '', c.rules ? 'Reglas: ' + c.rules : ''));
   texto.append(mas);
   if (modo === 'mios') {
     const estados = { pendiente: 'En revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
