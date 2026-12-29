@@ -89,6 +89,19 @@
     .hero #inicio h1{font-size:1.2rem;margin:0;padding:6px;background:none}
     .hero #inicio button{padding:12px;font-size:1rem}
   }
+  /* Botones de la portada: PC */
+  @media(min-aspect-ratio:4/3){
+    .hero .panel{max-width:370px}
+    .hero #inicio{gap:18px}
+    .hero #inicio h1{font-size:1.5rem;padding:12px}
+    .hero #inicio button{padding:17px;font-size:1.25rem}
+  }
+  /* Botones de la portada: celular */
+  @media not all and (min-aspect-ratio:4/3){
+    .hero .panel{width:calc(100% - 32px);max-width:440px}
+    .hero #inicio button[data-ir="loginCliente"]{background:#fff;border-color:#fff;color:var(--mar)}
+    .hero #inicio button[data-ir="elegir"]{background:transparent;border-color:#fff;color:#fff}
+  }
 </style>
 </head>
 <body>
