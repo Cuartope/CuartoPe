@@ -81,6 +81,14 @@
     .hero #inicio h1{font-size:1.35rem;margin:0;padding:10px}
     .hero #inicio button{padding:12px;font-size:1.05rem}
   }
+  /* Solo celular (pantalla vertical): imagen completa arriba, botones debajo */
+  @media not all and (min-aspect-ratio:4/3){
+    .hero{justify-content:flex-start;padding:calc(100vw * 1184 / 2096 + 12px) 0 12px;background-size:100% auto,100% auto;background-position:center top,center top;background-color:var(--mar)}
+    .hero .panel{margin:0 auto}
+    .hero #inicio{gap:10px}
+    .hero #inicio h1{font-size:1.2rem;margin:0;padding:6px;background:none}
+    .hero #inicio button{padding:12px;font-size:1rem}
+  }
 </style>
 </head>
 <body>
