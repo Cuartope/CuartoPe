@@ -458,7 +458,7 @@ async function cargarPublico() {
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { pestana = b.dataset.tab; filtrar(); });
 
 document.querySelectorAll('[data-foto]').forEach(img => {
-  const otras = ['jpeg', 'png', 'webp', 'JPG', 'PNG'];
+  const otras = ['jpeg', 'png', 'webp', 'JPG', 'PNG', 'jpg.jpg', 'jpg.jpeg', 'jpg.png'];
   const probar = () => { if (otras.length) img.src = img.dataset.foto + '.' + otras.shift(); };
   img.onerror = probar;
   if (img.complete && !img.naturalWidth) probar();
