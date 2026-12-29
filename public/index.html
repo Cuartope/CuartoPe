@@ -119,6 +119,10 @@
   .pestanas button{width:auto;padding:8px 14px;font-size:.95rem}
   .pestanas button[aria-pressed="true"]{background:var(--mar);color:#fff}
   @media(min-width:700px){.secciones{grid-template-columns:repeat(3,1fr)}}
+  .secciones{width:min(1200px,calc(100vw - 32px));margin-left:50%;transform:translateX(-50%);gap:24px;margin-top:18px}
+  .pestanas{justify-content:center;margin-top:0}
+  .pestanas button{border-radius:999px;padding:9px 20px;background:#fff;color:var(--tinta);border:1px solid #b8bec9}
+  .pestanas button[aria-pressed="true"]{background:#0b5d3b;border-color:#0b5d3b;color:#fff}
 </style>
 </head>
 <body>
@@ -202,12 +206,12 @@
       <label>Tipo<input id="tipoCuarto" type="search" placeholder="Cuarto, mini..."></label>
     </div>
     <div id="mios" hidden>
+      <div class="pestanas"><button data-tab="" class="claro">Todos</button><button data-tab="alquiler" class="claro">Alquiler</button><button data-tab="venta_casa" class="claro">Venta de casa</button><button data-tab="terreno" class="claro">Terrenos</button></div>
       <div class="secciones">
       <div class="seccion"><img data-foto="alquiler" src="alquiler.jpg" alt="Alquiler"><h3>Alquiler</h3><p>Cuartos, departamentos y casas en alquiler</p><a class="btn naranja" href="publicar.html?seccion=alquiler">Publicar alquiler</a></div>
       <div class="seccion"><img data-foto="venta-casa" src="venta-casa.jpg" alt="Casa en venta"><h3>Venta de casa</h3><p>Casas y departamentos en venta</p><a class="btn naranja" href="publicar.html?seccion=venta_casa">Publicar casa</a></div>
       <div class="seccion"><img data-foto="terrenos" src="terrenos.jpg" alt="Terreno en venta"><h3>Venta de terrenos</h3><p>Terrenos y lotes</p><a class="btn naranja" href="publicar.html?seccion=terreno">Publicar terreno</a></div>
       </div>
-      <div class="pestanas"><button data-tab="" class="claro">Todos</button><button data-tab="alquiler" class="claro">Alquiler</button><button data-tab="venta_casa" class="claro">Venta de casa</button><button data-tab="terreno" class="claro">Terrenos</button></div>
     </div>
     <p id="aviso" role="status"></p>
     <div id="lista"></div>
