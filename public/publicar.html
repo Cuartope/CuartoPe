@@ -26,11 +26,15 @@
   #vista button{margin-top:4px;padding:6px;font-size:.9rem}
   .boton{display:block;text-align:center;margin-top:16px;padding:14px;border-radius:10px;background:#0f4c5c;color:#fff;font-weight:700;text-decoration:none}
   [hidden]{display:none}
+  .atras{display:inline-block;padding:10px 0;font-weight:700;text-decoration:none}
+  .reglas{margin-top:20px;padding:14px;border-radius:10px;background:#e4eef0;line-height:1.5}
+  .reglas ul{padding-left:20px}
 </style>
 </head>
 <body>
 <main>
-  <a href="index.html">CuartoPe</a>
+  <a class="atras" href="index.html">← Volver</a>
+    <button id="cerrar" type="button" class="claro">Cerrar sesión</button>
 
   <section id="soloVendedor" hidden>
     <h1>Solo los vendedores pueden publicar</h1>
@@ -39,15 +43,18 @@
   </section>
 
   <form id="form" hidden>
-    <h1>Publica tu cuarto</h1>
+    <h1 id="encabezado">Publica tu cuarto</h1>
+    <label for="seccion">Sección</label>
+    <select id="seccion"><option value="alquiler">Alquiler</option><option value="venta_casa">Venta de casa</option><option value="terreno">Venta de terrenos</option></select>
     <label for="title">Título del cuarto</label>
     <input id="title" required minlength="5" maxlength="100">
     <label for="price">Precio mensual en soles</label>
-    <input id="price" type="number" inputmode="decimal" min="1" max="99999" step="0.01" required>
+    <input id="price" type="number" inputmode="decimal" min="1" max="999999999" step="0.01" required>
     <label for="zone">Distrito</label>
-    <input id="zone" value="Huacho" required maxlength="60">
+    <input id="zone" required maxlength="60">
     <label for="reference">Dirección o referencia de la zona</label>
     <input id="reference" required maxlength="200" placeholder="Ejemplo: a 2 cuadras de la plaza">
+    <fieldset data-sec="alquiler">
     <label for="room_type">Tipo</label>
     <select id="room_type" required><option value="">Elige una opción</option><option value="Cuarto solo">Cuarto solo</option><option value="Cuarto con baño propio">Cuarto con baño propio</option><option value="Minidepartamento">Minidepartamento</option></select>
     <label for="bath">¿Tiene baño propio?</label>
@@ -55,20 +62,23 @@
     <label for="amoblado">¿Está amoblado?</label>
     <select id="amoblado" required><option value="">Elige una opción</option><option value="si">Sí</option><option value="no">No</option></select>
     <fieldset><legend>Servicios incluidos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="internet">Internet</label><label class="casilla"><input type="checkbox" name="servicio" value="cable">Cable</label></fieldset>
+    </fieldset>
+    <fieldset data-sec="venta_casa"><label for="area_casa">Área en m2</label><input id="area_casa" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="habitaciones">Número de habitaciones</label><input id="habitaciones" type="number" inputmode="decimal" min="0" step="1" required><label for="banos">Número de baños</label><input id="banos" type="number" inputmode="decimal" min="0" step="1" required><label for="pisos">Número de pisos</label><input id="pisos" type="number" inputmode="decimal" min="0" step="1" required><label for="cochera">¿Tiene cochera?</label><select id="cochera" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
+    <fieldset data-sec="terreno"><label for="area_terreno">Área total en m2</label><input id="area_terreno" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="frente">Frente en metros</label><input id="frente" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="fondo">Fondo en metros</label><input id="fondo" type="number" inputmode="decimal" min="0.01" step="0.01" required><fieldset><legend>Servicios que tiene</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">desagüe</label></fieldset><label for="pista">¿Tiene acceso a pista?</label><select id="pista" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
     <label for="description">Descripción</label>
     <textarea id="description" rows="4" maxlength="1000" required></textarea>
-    <label for="rules">Reglas (opcional)</label>
-    <textarea id="rules" rows="4" maxlength="1000" ></textarea>
     <label for="whatsapp">Número de WhatsApp (9 dígitos)</label>
     <input id="whatsapp" type="tel" inputmode="numeric" required maxlength="9" placeholder="912345678">
     <label for="fotos">Fotos del cuarto (hasta 6)</label>
     <input id="fotos" type="file" accept="image/*" multiple>
     <div id="vista"></div>
+    <div class="reglas"><strong>Reglas de CuartoPe</strong><ul id="reglas"></ul></div>
+    <label class="casilla"><input id="acepto" type="checkbox" required>Acepto las reglas de CuartoPe</label>
     <button id="enviar">Publicar cuarto</button>
   </form>
 
   <section id="listo" hidden>
-    <h1>Tu cuarto fue enviado y está en revisión</h1>
+    <h1>Tu anuncio fue enviado y está en revisión</h1>
     <p>Se verá en la página cuando sea aprobado.</p>
     <a class="boton" href="index.html">Volver al inicio</a>
   </section>
@@ -89,7 +99,7 @@ let usuario, fotos = [];
 async function empezar() {
   const { data, error } = await db.auth.getSession();
   if (error) return decir('No se pudo revisar tu sesión. Recarga la página.');
-  if (!data.session) return location.replace('cuenta.html');
+  if (!data.session) return location.replace('index.html');
   usuario = data.session.user;
   decir('');
   $(usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'form' : 'soloVendedor').hidden = false;
@@ -160,6 +170,7 @@ $('form').addEventListener('submit', async e => {
   if (!/^9\d{8}$/.test(texto('whatsapp')))
     return decir('El WhatsApp debe tener 9 dígitos y empezar con 9.');
   if (!fotos.length) return decir('Agrega al menos una foto.');
+  if (!$('acepto').checked) return decir('Para publicar debes aceptar las reglas de CuartoPe.');
 
   $('enviar').disabled = true;
   decir('Enviando tu cuarto. No cierres la página…');
@@ -169,16 +180,18 @@ $('form').addEventListener('submit', async e => {
     const nuevo = await db.from('cuartos').insert({
       owner_id: usuario.id,
       status: 'pendiente',
+      seccion: $('seccion').value,
       title: texto('title'),
       price: Number($('price').value),
       zone: texto('zone'),
       reference: texto('reference'),
-      room_type: $('room_type').value,
-      private_bath: $('bath').value === 'si',
-      amoblado: $('amoblado').value === 'si',
-      services: [...document.querySelectorAll('[name=servicio]:checked')].map(c => c.value),
+      room_type: { alquiler: $('room_type').value, venta_casa: 'Casa', terreno: 'Terreno' }[$('seccion').value],
+      detalles: detalles(),
+      private_bath: !$('bath').disabled && $('bath').value === 'si',
+      amoblado: !$('amoblado').disabled && $('amoblado').value === 'si',
+      services: [...document.querySelectorAll('[data-sec]:not([hidden]) [name=servicio]:checked')].map(c => c.value),
       description: texto('description'),
-      rules: texto('rules'),
+      rules: secciones[$('seccion').value][3].join('. ') + '.',
       whatsapp: texto('whatsapp')
     }).select('id').single();
     if (nuevo.error) throw nuevo.error;
@@ -206,6 +219,51 @@ $('form').addEventListener('submit', async e => {
     decir('No se pudo publicar tu cuarto. Revisa tu internet e inténtalo otra vez. Si sigue igual, cierra sesión y vuelve a entrar.');
     $('enviar').disabled = false;
   }
+});
+
+const venta = ['Información verdadera, precio y medidas reales', 'Fotos reales de la propiedad', 'Ser el dueño o estar autorizado',
+  'Documentos en regla, sin mentir sobre el título', 'Prohibido pedir adelantos por WhatsApp o Yape', 'Número de WhatsApp real y responder a los interesados'];
+const secciones = {
+  alquiler: ['Publicar alquiler', 'Precio mensual en soles', 'Dirección o referencia de la zona', ['Pago puntual en la fecha acordada', 'No subarrendar',
+    'Cuidar el inmueble: los daños los paga el inquilino', 'Respeto, nada de bulla de noche', 'Visitas solo con permiso del dueño', 'Avisar la salida con 15 días de anticipación']],
+  venta_casa: ['Publicar casa', 'Precio de venta en soles', 'Dirección o referencia', venta],
+  terreno: ['Publicar terreno', 'Precio de venta en soles', 'Ubicación o referencia', venta]
+};
+function marcarSeccion() {
+  const elegida = $('seccion').value;
+  const [titulo, precio, lugar, reglas] = secciones[elegida];
+  $('encabezado').textContent = titulo;
+  const rotulo = (id, t) => document.querySelector('label[for=' + id + ']').textContent = t;
+  rotulo('price', precio);
+  rotulo('reference', lugar);
+  rotulo('title', 'Título del anuncio');
+  rotulo('fotos', 'Fotos (hasta 6)');
+  document.querySelectorAll('[data-sec]').forEach(f => f.hidden = f.disabled = f.dataset.sec !== elegida);
+  $('reglas').replaceChildren(...reglas.map(r => Object.assign(document.createElement('li'), { textContent: r })));
+  $('acepto').checked = false;
+  $('enviar').textContent = titulo;
+}
+// Los datos propios de cada tipo de anuncio
+function detalles() {
+  const docs = [...document.querySelectorAll('[data-sec]:not([hidden]) [name=doc]:checked')].map(c => c.value).join(', ') || 'No indicados';
+  if ($('seccion').value === 'venta_casa') return { 'Área (m2)': $('area_casa').value, 'Habitaciones': $('habitaciones').value,
+    'Baños': $('banos').value, 'Pisos': $('pisos').value, 'Cochera': $('cochera').value, 'Documentos': docs };
+  if ($('seccion').value === 'terreno') return { 'Área total (m2)': $('area_terreno').value, 'Frente (m)': $('frente').value,
+    'Fondo (m)': $('fondo').value, 'Acceso a pista': $('pista').value, 'Documentos': docs };
+  return {};
+}
+const pedida = new URLSearchParams(location.search).get('seccion');
+if (secciones[pedida]) {
+  $('seccion').value = pedida;
+  $('seccion').hidden = true;
+  document.querySelector('label[for=seccion]').hidden = true;
+}
+$('seccion').addEventListener('change', marcarSeccion);
+marcarSeccion();
+
+$('cerrar').addEventListener('click', async () => {
+  await db.auth.signOut();
+  location.href = 'index.html';
 });
 
 empezar();
