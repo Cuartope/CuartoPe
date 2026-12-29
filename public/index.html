@@ -108,6 +108,16 @@
     .hero #inicio h1{width:380px;font-size:22px}
     .hero #inicio button{width:380px;height:65px;padding:0;font-size:22px;font-weight:700}
   }
+  #mios{margin-top:44px}
+  .secciones{display:grid;gap:14px}
+  .seccion{display:flex;flex-direction:column;gap:8px;text-align:center;padding:20px;border-radius:18px;background:var(--mar);color:#fff}
+  .seccion span{font-size:2.6rem}
+  .seccion p{flex:1}
+  .pestanas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .pestanas button{width:auto;padding:8px 14px;font-size:.95rem}
+  .pestanas button[aria-pressed="true"]{background:var(--mar);color:#fff}
+  #ahora{margin:0 auto;max-width:420px}
+  @media(min-width:700px){.secciones{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -173,8 +183,8 @@
     </div>
     <button class="opcion" id="opVer">Ver cuartos</button>
     <button class="opcion" id="opBuscar">Buscar cuarto</button>
-    <a class="btn opcion" id="opPublicar" href="publicar.html">Publicar cuarto</a>
-    <button class="opcion" id="opMios">Mis cuartos</button>
+    <a class="btn opcion" id="opPublicar" href="publicar.html">Publicar</a>
+    <button class="opcion" id="opMios">Mis publicaciones</button>
     <button class="opcion" id="opVista">Cambiar vista</button>
     <button id="salir">Cerrar sesión</button>
   </nav>
@@ -190,7 +200,16 @@
       <label>Precio máximo<input id="precio" type="number" inputmode="numeric" min="0" placeholder="S/ 400"></label>
       <label>Tipo<input id="tipoCuarto" type="search" placeholder="Cuarto, mini..."></label>
     </div>
+    <div id="mios" hidden>
+      <div class="secciones">
+      <div class="seccion"><span>🏠</span><h3>Alquiler</h3><p>Cuartos, departamentos y casas en alquiler</p><a class="btn naranja" href="publicar.html?seccion=alquiler">Publicar alquiler</a></div>
+      <div class="seccion"><span>🏡</span><h3>Venta de casa</h3><p>Casas y departamentos en venta</p><a class="btn naranja" href="publicar.html?seccion=venta_casa">Publicar casa</a></div>
+      <div class="seccion"><span>🌄</span><h3>Venta de terrenos</h3><p>Terrenos y lotes</p><a class="btn naranja" href="publicar.html?seccion=terreno">Publicar terreno</a></div>
+      </div>
+      <div class="pestanas"><button data-tab="" class="claro">Todos</button><button data-tab="alquiler" class="claro">Alquiler</button><button data-tab="venta_casa" class="claro">Venta de casa</button><button data-tab="terreno" class="claro">Terrenos</button></div>
+    </div>
     <p id="aviso" role="status"></p>
+    <a class="btn naranja" id="ahora" href="publicar.html" hidden>Publicar ahora</a>
     <div id="lista"></div>
   </main>
 </div>
@@ -209,6 +228,8 @@ const traducir = m => /invalid login/i.test(m) ? 'Correo o contraseña incorrect
   : /not confirmed/i.test(m) ? 'Primero confirma tu cuenta desde el correo que te enviamos.'
   : 'Revisa tus datos y tu internet, e inténtalo otra vez.';
 
+let pestana = '';
+const seccionDe = c => c.seccion || 'alquiler';
 let usuario, registrando = false, elegido = 'cliente', modo = 'ver', cuartos = [], turno = 0;
 const rol = () => usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'vendedor' : 'cliente';
 // El dueño de la página puede usar las dos vistas
@@ -287,7 +308,6 @@ $('acceso').onsubmit = async e => {
   }
   avisar('');
   $('clave').value = '';
-  if (rol() === 'vendedor' && !esDueno()) return location.href = 'publicar.html';
   entrar();
 };
 
@@ -356,7 +376,7 @@ function tarjeta(c) {
     video.controls = true;
     video.preload = 'metadata';
   }
-  texto.append(crear('p', 'precio', 'S/ ' + c.price + ' al mes'), crear('h3', '', c.title),
+  texto.append(crear('p', 'precio', 'S/ ' + Number(c.price).toLocaleString('es-PE') + (seccionDe(c) === 'alquiler' ? ' al mes' : '')), crear('h3', '', c.title),
     crear('p', '', [c.zone, c.city, c.department].filter(Boolean).join(', ')),
     crear('p', '', c.reference || ''), crear('p', '', c.room_type));
   const mas = crear('details');
@@ -365,6 +385,8 @@ function tarjeta(c) {
     crear('p', '', 'Servicios: ' + (c.services.join(', ') || 'no indicados')),
     crear('p', '', 'Baño propio: ' + (c.private_bath ? 'sí' : 'no') + '. Amoblado: ' + (c.amoblado ? 'sí' : 'no') + '.'),
     crear('p', '', c.rules ? 'Reglas: ' + c.rules : ''));
+  if (seccionDe(c) === 'terreno')
+    mas.replaceChildren(mas.firstChild, crear('p', '', c.description), crear('p', '', c.rules ? 'Condiciones: ' + c.rules : ''));
   texto.append(mas);
   if (modo === 'mios') {
     const estados = { pendiente: 'En revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
@@ -388,19 +410,25 @@ function filtrar() {
   const lugar = valor('lugar'), tipo = valor('tipoCuarto');
   const maximo = (modo === 'ver' && Number($('precio').value)) || Infinity;
   const hay = cuartos.filter(c => simple([c.department, c.city, c.zone].join(' ')).includes(lugar)
-    && simple(c.room_type).includes(tipo) && c.price <= maximo);
+    && simple(c.room_type).includes(tipo) && c.price <= maximo
+    && (modo !== 'mios' || !pestana || seccionDe(c) === pestana));
   $('lista').replaceChildren(...hay.map(tarjeta));
   $('aviso').textContent = hay.length ? ''
     : cuartos.length ? 'No hay cuartos con esa búsqueda.'
-    : modo === 'mios' ? 'Aún no tienes cuartos. Abre el menú y elige Publicar cuarto.'
+    : modo === 'mios' ? (pestana ? 'No tienes publicaciones en esta sección.' : 'Aún no tienes publicaciones.')
     : 'Todavía no hay cuartos publicados.';
+  $('ahora').hidden = modo !== 'mios' || hay.length > 0;
+  $('ahora').href = 'publicar.html?seccion=' + (pestana || 'alquiler');
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === pestana));
 }
 
 async function cargar(nuevoModo) {
   modo = nuevoModo;
   const mio = ++turno;
-  $('encabezado').textContent = modo === 'mios' ? 'Mis cuartos' : 'Cuartos disponibles';
+  $('encabezado').textContent = modo === 'mios' ? 'Mis publicaciones' : 'Cuartos disponibles';
   $('filtros').hidden = modo === 'mios';
+  $('mios').hidden = modo !== 'mios';
+  $('ahora').hidden = true;
   $('lista').replaceChildren();
   $('aviso').textContent = 'Cargando…';
   let consulta = db.from('cuartos').select('*, listing_photos(path, created_at)')
@@ -429,6 +457,8 @@ async function cargarPublico() {
   $('publico').replaceChildren(...data.map(tarjeta));
   $('avisoPublico').textContent = data.length ? '' : 'Todavía no hay cuartos publicados.';
 }
+
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { pestana = b.dataset.tab; filtrar(); });
 
 db.auth.getSession().then(({ data }) => {
   if (!data.session) { mostrar('inicio'); return cargarPublico(); }
