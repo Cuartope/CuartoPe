@@ -269,7 +269,12 @@ $('acceso').onsubmit = async e => {
         emailRedirectTo: location.origin + '/' } })
     : await db.auth.signInWithPassword(datos);
   $('enviar').disabled = false;
-  if (error) return avisar(traducir(error.message));
+  const noRegistrado = 'No estás registrado como ' + elegido + '. Regresa y regístrate.';
+  if (error) {
+    if (!registrando && /invalid login/i.test(error.message))
+      return avisar(noRegistrado + ' Si ya tienes cuenta, revisa tu contraseña.');
+    return avisar(traducir(error.message));
+  }
   if (registrando && data.user.identities && !data.user.identities.length)
     return avisar('Ese correo ya tiene una cuenta. Vuelve e inicia sesión.');
   if (!data.session) return avisar('Revisa tu correo y abre el enlace para confirmar tu cuenta.');
@@ -277,13 +282,12 @@ $('acceso').onsubmit = async e => {
   if (esDueno()) {
     if (!await usarVista(elegido)) return avisar('No se pudo cambiar de vista. Inténtalo otra vez.');
   } else if (rol() !== elegido) {
-    const real = rol();
     await db.auth.signOut();
-    return avisar('Esta cuenta es de ' + real + '. Vuelve y elige Iniciar como ' + real + '.');
+    return avisar(noRegistrado);
   }
   avisar('');
   $('clave').value = '';
-  if (rol() === 'vendedor') return location.href = 'publicar.html';
+  if (rol() === 'vendedor' && !esDueno()) return location.href = 'publicar.html';
   entrar();
 };
 
