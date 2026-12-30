@@ -158,6 +158,9 @@
     form.filtros>button.naranja{grid-row:6;grid-column:3;padding:12px}
   }
   #subir{position:fixed;right:16px;bottom:16px;z-index:2;width:52px;height:52px;padding:0;border-radius:50%;font-size:1.6rem;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+  #fotoBarra{width:auto;padding:0;border:0;background:none}
+  #cuentaMenu{position:fixed;top:66px;right:12px;z-index:5;display:grid;min-width:230px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
+  #cuentaMenu a{padding:13px 18px;color:var(--tinta);text-decoration:none;font-weight:600;border-bottom:1px solid var(--linea)}
 </style>
 </head>
 <body>
@@ -212,10 +215,11 @@
   <header class="barra">
     <button id="abrir" aria-label="Abrir menú">☰</button>
     <span>Cuarto<span style="color:var(--sol)">Pe</span></span>
-    <span id="fotoBarra"></span>
+    <button id="fotoBarra" type="button" aria-label="Mi cuenta"></button>
   </header>
 
   <button id="subir" type="button" aria-label="Volver arriba" hidden>↑</button>
+  <div id="cuentaMenu" hidden><a href="perfil.html#perfil">Mi perfil</a><a href="perfil.html#historial">Mi historial</a><a href="perfil.html#favoritos">Mis favoritos</a><a class="solo" href="perfil.html#panel">Mi panel de vendedor</a><a class="solo" href="publicar.html">Publicar</a><a href="#" id="salir2">Cerrar sesión</a></div>
   <div id="velo" hidden></div>
   <nav id="menu" aria-label="Menú" hidden>
     <div class="quien">
@@ -443,6 +447,7 @@ function entrar() {
   $('opPublicar').hidden = $('opMios').hidden = !vende;
   $('opVista').hidden = !esDueno();
   $('opVista').textContent = 'Cambiar a vista de ' + (vende ? 'cliente' : 'vendedor');
+  document.querySelectorAll('#cuentaMenu .solo').forEach(a => a.hidden = !vende);
   cargar(vende ? 'mios' : 'ver');
 }
 $('opVer').onclick = () => { menu(false); cargar('ver'); };
@@ -508,6 +513,15 @@ function tarjeta(c) {
     boton.rel = 'noopener';
     boton.onclick = () => registrar(c.id, 'whatsapp');
     texto.append(boton);
+    if (usuario) {
+      const fav = crear('button', 'claro', '♡ Guardar en favoritos');
+      fav.onclick = async () => {
+        const { error } = await db.from('favoritos').insert({ cuarto_id: c.id });
+        fav.textContent = !error || error.code === '23505' ? '♥ En favoritos' : 'No se pudo guardar';
+      };
+      mas.addEventListener('toggle', () => db.from('historial').insert({ cuarto_id: c.id }).then(() => {}), { once: true });
+      texto.append(fav);
+    }
   }
   caja.append(fotos, video, texto);
   return caja;
@@ -571,6 +585,8 @@ $('filtros').onsubmit = e => {
   busqueda = { seccion: quiere, dep: $('dep').value, prov: lugar('prov'), dist: lugar('dist'),
     maximo: Number($('precio').value) || Infinity, tipo: $('tipoCuarto').value };
   filtrar();
+  if (usuario) db.from('historial').insert({ busqueda: [document.querySelector('[data-busca][aria-pressed="true"]').textContent,
+    $('dep').value, $('prov').value, $('dist').value, $('precio').value && 'hasta S/ ' + $('precio').value].filter(Boolean).join(', ') }).then(() => {});
   $('lista').scrollIntoView({ behavior: 'smooth' });
 };
 elegir('alquiler');
@@ -609,6 +625,10 @@ function moverFlecha() {
 addEventListener('scroll', moverFlecha, { passive: true });
 addEventListener('resize', moverFlecha);
 $('subir').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+$('fotoBarra').onclick = () => $('cuentaMenu').hidden = !$('cuentaMenu').hidden;
+addEventListener('click', e => { if (!e.target.closest('#fotoBarra')) $('cuentaMenu').hidden = true; });
+$('salir2').onclick = e => { e.preventDefault(); $('salir').click(); };
 
 db.auth.getSession().then(({ data }) => {
   if (!data.session) { mostrar('inicio'); return cargarPublico(); }
