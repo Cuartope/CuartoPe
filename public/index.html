@@ -248,7 +248,63 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="lugares.js"></script>
+<script>
+// Provincias y distritos del Perú. Primero busca ubigeo.json en la página; si no está, usa la copia pública.
+const FUENTES = ['ubigeo.json', 'https://cdn.jsdelivr.net/gh/rootscale/ubigeo-peru@master/ubigeo-peru.json'];
+const clave = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const bonito = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase()) : t;
+
+async function cargarUbigeo() {
+  for (const url of FUENTES) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      const datos = await r.json();
+      const filas = Array.isArray(datos) ? datos : datos.inei || Object.values(datos)[0];
+      const arbol = {};
+      const deps = filas.filter(f => f.provincia === '00');
+      for (const d of deps) {
+        const provincias = {};
+        for (const p of filas.filter(f => f.departamento === d.departamento && f.provincia !== '00' && f.distrito === '00')) {
+          provincias[bonito(p.nombre)] = filas.filter(f => f.departamento === d.departamento
+            && f.provincia === p.provincia && f.distrito !== '00').map(f => bonito(f.nombre));
+        }
+        arbol[clave(d.nombre)] = provincias;
+      }
+      if (deps.length) return arbol;
+    } catch (e) { console.error(e); }
+  }
+  return null;
+}
+
+// Une las casillas de departamento, provincia y distrito
+async function conectarLugares(dep, prov, dist, conTodo, aviso) {
+  let arbol = null;
+  const lista = (campo, nombres) => {
+    let d = document.getElementById(campo.id + '-lista');
+    if (!d) {
+      d = document.createElement('datalist');
+      d.id = campo.id + '-lista';
+      campo.after(d);
+      campo.setAttribute('list', d.id);
+      campo.autocomplete = 'off';
+    }
+    d.replaceChildren(...(conTodo ? ['Todo', ...nombres] : nombres).map(n => new Option(n, n)));
+  };
+  const provincias = () => (arbol && arbol[clave(dep.value)]) || {};
+  const distritos = () => {
+    const nombre = Object.keys(provincias()).find(n => clave(n) === clave(prov.value));
+    lista(dist, nombre ? provincias()[nombre] : []);
+  };
+  const todo = () => { lista(prov, Object.keys(provincias()).sort()); distritos(); };
+  dep.addEventListener('change', () => { prov.value = dist.value = ''; todo(); });
+  prov.addEventListener('input', () => { dist.value = ''; distritos(); });
+  todo();
+  arbol = await cargarUbigeo();
+  if (!arbol && aviso) aviso('No se cargó la lista de lugares. Puedes escribir el nombre.');
+  todo();
+}
+</script>
 <script>
 const db = supabase.createClient(
   'https://czrtlcvniocueacvvrev.supabase.co',
@@ -488,7 +544,7 @@ const tipos = { alquiler: ['Cuarto', 'Minidepartamento', 'Casa'], venta_casa: ['
   terreno: ['Lote', 'Terreno', 'Terreno con casa'] };
 let quiere = 'alquiler', busqueda = null;
 const lugar = id => simple($(id).value) === 'todo' ? '' : simple($(id).value);
-conectarLugares($('dep'), $('prov'), $('dist'), true);
+conectarLugares($('dep'), $('prov'), $('dist'), true).catch(e => console.error('Lugares:', e));
 function elegir(seccion) {
   quiere = seccion;
   document.querySelectorAll('[data-busca]').forEach(x => x.setAttribute('aria-pressed', x.dataset.busca === seccion));
