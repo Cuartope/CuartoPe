@@ -144,6 +144,19 @@
   .filtros label{margin:0}
   .filtros select{display:block;width:100%;font:inherit;padding:14px;border-radius:12px;border:1px solid #9bb8bf;background:#fff}
   .filtros button[aria-pressed="true"]{background:var(--mar);color:#fff}
+  /* Buscador horizontal en computadora */
+  @media(min-width:900px){
+    main:has(#filtros:not([hidden])){max-width:none;padding-left:32px;padding-right:32px}
+    main:has(#filtros:not([hidden])) #lista{max-width:1200px;margin-left:auto;margin-right:auto}
+    form.filtros{max-width:none;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px;padding:22px 26px}
+    form.filtros h3{grid-column:1/-1}
+    form.filtros>button[data-busca],form.filtros>label{grid-column:span 4}
+    form.filtros>h3:nth-of-type(3){grid-row:5;grid-column:1/span 5}
+    form.filtros>h3:nth-of-type(4){grid-row:5;grid-column:6/span 5}
+    form.filtros>#precio{grid-row:6;grid-column:1/span 5}
+    form.filtros>#tipoCuarto{grid-row:6;grid-column:6/span 5}
+    form.filtros>button.naranja{grid-row:6;grid-column:11/span 2;padding:12px}
+  }
 </style>
 </head>
 <body>
