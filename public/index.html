@@ -198,6 +198,7 @@
         </button>
       </div>
     </div>
+    <label id="legalC" style="display:flex;gap:10px;align-items:flex-start;text-align:left"><input id="legal" type="checkbox" required style="width:24px;height:24px;flex:none"><span>Acepto los <a href="terminos-cliente.html" target="_blank">Términos y Condiciones</a> y la <a href="privacidad-cliente.html" target="_blank">Política de Privacidad</a></span></label>
     <button id="enviar"></button>
     <button id="volver" type="button" class="claro">Volver</button>
   </form>
@@ -266,6 +267,7 @@
   </main>
 </div>
 
+<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div>Clientes: <a href="privacidad-cliente.html" style="color:#fff">Privacidad</a> / <a href="terminos-cliente.html" style="color:#fff">Términos</a></div><div>Vendedores: <a href="privacidad-vendedor.html" style="color:#fff">Privacidad</a> / <a href="terminos-vendedor.html" style="color:#fff">Términos</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Provincias y distritos del Perú. Primero busca ubigeo.json en la página; si no está, usa la copia pública.
@@ -376,6 +378,9 @@ function ir(destino) {
   $('nombres').hidden = !registrando;
   $('nombre').disabled = $('apellido').disabled = !registrando;
   verClave(false);
+  $('legalC').style.display = registrando ? 'flex' : 'none';
+  $('legal').disabled = !registrando;
+  $('legal').checked = false;
   mostrar('acceso');
 }
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
@@ -395,7 +400,7 @@ $('acceso').onsubmit = async e => {
   avisar('Un momento…');
   const { data, error } = registrando
     ? await db.auth.signUp({ ...datos, options: {
-        data: { tipo_cuenta: elegido, nombre: $('nombre').value.trim(), apellido: $('apellido').value.trim() },
+        data: { acepto_terminos: new Date().toISOString(), tipo_cuenta: elegido, nombre: $('nombre').value.trim(), apellido: $('apellido').value.trim() },
         emailRedirectTo: location.origin + '/' } })
     : await db.auth.signInWithPassword(datos);
   $('enviar').disabled = false;
