@@ -227,8 +227,8 @@
       <button type="button" class="claro" data-busca="alquiler">Alquiler de cuartos</button><button type="button" class="claro" data-busca="venta_casa">Venta de casas</button><button type="button" class="claro" data-busca="terreno">Venta de terrenos</button>
       <h3>2. ¿De dónde eres?</h3>
       <label>Departamento<select id="dep"><option value="">Todo</option><option>Amazonas</option><option>Áncash</option><option>Apurímac</option><option>Arequipa</option><option>Ayacucho</option><option>Cajamarca</option><option>Callao</option><option>Cusco</option><option>Huancavelica</option><option>Huánuco</option><option>Ica</option><option>Junín</option><option>La Libertad</option><option>Lambayeque</option><option>Lima</option><option>Loreto</option><option>Madre de Dios</option><option>Moquegua</option><option>Pasco</option><option>Piura</option><option>Puno</option><option>San Martín</option><option>Tacna</option><option>Tumbes</option><option>Ucayali</option></select></label>
-      <label>Provincia<select id="prov"></select></label>
-      <label>Distrito<select id="dist"></select></label>
+      <label>Provincia<input id="prov" placeholder="Todo (escribe para buscar)"></label>
+      <label>Distrito<input id="dist" placeholder="Todo (escribe para buscar)"></label>
       <h3>3. Precio máximo (S/)</h3>
       <input id="precio" type="number" inputmode="numeric" min="0" placeholder="¿Hasta cuánto puedes pagar?">
       <h3>4. Tipo</h3>
@@ -248,6 +248,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="lugares.js"></script>
 <script>
 const db = supabase.createClient(
   'https://czrtlcvniocueacvvrev.supabase.co',
@@ -480,34 +481,23 @@ async function cargar(nuevoModo) {
   // Los destacados vigentes van primero
   const destacado = c => c.featured_until && new Date(c.featured_until) > new Date() ? 1 : 0;
   cuartos = data.sort((a, b) => destacado(b) - destacado(a));
-  if (modo === 'ver') verProvincias();
   filtrar();
 }
 // Buscador: provincia y distrito salen de los anuncios publicados
 const tipos = { alquiler: ['Cuarto', 'Minidepartamento', 'Casa'], venta_casa: ['Casa pequeña', 'Casa grande', 'Departamento'],
   terreno: ['Lote', 'Terreno', 'Terreno con casa'] };
 let quiere = 'alquiler', busqueda = null;
-function opciones(id, lista) {
-  const unicos = new Map(lista.filter(Boolean).map(t => [simple(t), t.trim()]));
-  $(id).replaceChildren(new Option('Todo', ''), ...[...unicos].sort().map(([v, t]) => new Option(t, v)));
-}
-const delDep = () => cuartos.filter(c => !$('dep').value || c.department === $('dep').value);
-const verDistritos = () => opciones('dist', delDep().filter(c => !$('prov').value || simple(c.city || '') === $('prov').value).map(c => c.zone));
-function verProvincias() {
-  opciones('prov', delDep().map(c => c.city));
-  verDistritos();
-}
+const lugar = id => simple($(id).value) === 'todo' ? '' : simple($(id).value);
+conectarLugares($('dep'), $('prov'), $('dist'), true);
 function elegir(seccion) {
   quiere = seccion;
   document.querySelectorAll('[data-busca]').forEach(x => x.setAttribute('aria-pressed', x.dataset.busca === seccion));
   $('tipoCuarto').replaceChildren(new Option('Todo', ''), ...tipos[seccion].map(t => new Option(t, simple(t))));
 }
 document.querySelectorAll('[data-busca]').forEach(x => x.onclick = () => elegir(x.dataset.busca));
-$('dep').onchange = verProvincias;
-$('prov').onchange = verDistritos;
 $('filtros').onsubmit = e => {
   e.preventDefault();
-  busqueda = { seccion: quiere, dep: $('dep').value, prov: $('prov').value, dist: $('dist').value,
+  busqueda = { seccion: quiere, dep: $('dep').value, prov: lugar('prov'), dist: lugar('dist'),
     maximo: Number($('precio').value) || Infinity, tipo: $('tipoCuarto').value };
   filtrar();
   $('lista').scrollIntoView({ behavior: 'smooth' });
