@@ -157,6 +157,7 @@
     form.filtros>#tipoCuarto{grid-row:6;grid-column:2}
     form.filtros>button.naranja{grid-row:6;grid-column:3;padding:12px}
   }
+  #subir{position:fixed;right:16px;bottom:16px;z-index:2;width:52px;height:52px;padding:0;border-radius:50%;font-size:1.6rem;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -214,6 +215,7 @@
     <span id="fotoBarra"></span>
   </header>
 
+  <button id="subir" type="button" aria-label="Volver arriba" hidden>↑</button>
   <div id="velo" hidden></div>
   <nav id="menu" aria-label="Menú" hidden>
     <div class="quien">
@@ -590,6 +592,23 @@ document.querySelectorAll('[data-foto]').forEach(img => {
   img.onerror = probar;
   if (img.complete && !img.naturalWidth) probar();
 });
+
+// Flecha para volver arriba: aparece al bajar y se corre si tapa un botón de WhatsApp
+function moverFlecha() {
+  const flecha = $('subir');
+  flecha.hidden = scrollY < 400;
+  flecha.style.bottom = '';
+  if (flecha.hidden) return;
+  const botones = [...document.querySelectorAll('#lista .whatsapp')].reverse();
+  for (const b of botones) {
+    const f = flecha.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (r.left < f.right && r.right > f.left && r.top < f.bottom && r.bottom > f.top)
+      flecha.style.bottom = (innerHeight - r.top + 8) + 'px';
+  }
+}
+addEventListener('scroll', moverFlecha, { passive: true });
+addEventListener('resize', moverFlecha);
+$('subir').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 
 db.auth.getSession().then(({ data }) => {
   if (!data.session) { mostrar('inicio'); return cargarPublico(); }
