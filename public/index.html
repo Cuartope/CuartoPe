@@ -139,6 +139,11 @@
   .banner .pestanas{margin-top:14px}
   @media(min-width:700px){main:has(#mios:not([hidden])){padding-left:40px;padding-right:40px}}
   .barra>span:first-of-type{font-size:40px;font-weight:900;line-height:1.2}
+  form.filtros{display:grid;grid-template-columns:1fr;gap:10px;max-width:560px;margin:0 auto;padding:18px}
+  .filtros h3{margin-top:8px;color:var(--mar)}
+  .filtros label{margin:0}
+  .filtros select{display:block;width:100%;font:inherit;padding:14px;border-radius:12px;border:1px solid #9bb8bf;background:#fff}
+  .filtros button[aria-pressed="true"]{background:var(--mar);color:#fff}
 </style>
 </head>
 <body>
@@ -217,11 +222,19 @@
   </div>
 
   <main>
-    <div class="filtros" id="filtros">
-      <label>¿Dónde buscas?<input id="lugar" type="search" placeholder="Departamento, ciudad o distrito"></label>
-      <label>Precio máximo<input id="precio" type="number" inputmode="numeric" min="0" placeholder="S/ 400"></label>
-      <label>Tipo<input id="tipoCuarto" type="search" placeholder="Cuarto, mini..."></label>
-    </div>
+    <form class="filtros" id="filtros">
+      <h3>1. ¿Qué buscas?</h3>
+      <button type="button" class="claro" data-busca="alquiler">Alquiler de cuartos</button><button type="button" class="claro" data-busca="venta_casa">Venta de casas</button><button type="button" class="claro" data-busca="terreno">Venta de terrenos</button>
+      <h3>2. ¿De dónde eres?</h3>
+      <label>Departamento<select id="dep"><option value="">Todo</option><option>Amazonas</option><option>Áncash</option><option>Apurímac</option><option>Arequipa</option><option>Ayacucho</option><option>Cajamarca</option><option>Callao</option><option>Cusco</option><option>Huancavelica</option><option>Huánuco</option><option>Ica</option><option>Junín</option><option>La Libertad</option><option>Lambayeque</option><option>Lima</option><option>Loreto</option><option>Madre de Dios</option><option>Moquegua</option><option>Pasco</option><option>Piura</option><option>Puno</option><option>San Martín</option><option>Tacna</option><option>Tumbes</option><option>Ucayali</option></select></label>
+      <label>Provincia<select id="prov"></select></label>
+      <label>Distrito<select id="dist"></select></label>
+      <h3>3. Precio máximo (S/)</h3>
+      <input id="precio" type="number" inputmode="numeric" min="0" placeholder="¿Hasta cuánto puedes pagar?">
+      <h3>4. Tipo</h3>
+      <select id="tipoCuarto" aria-label="Tipo"></select>
+      <button class="naranja">Buscar</button>
+    </form>
     <div id="mios" hidden>
       <div class="secciones">
       <div class="seccion"><img data-foto="alquiler" src="alquiler.jpg" alt="Alquiler"><h3>Alquiler</h3><p>Cuartos, departamentos y casas en alquiler</p><a class="btn naranja" href="publicar.html?seccion=alquiler">Publicar alquiler</a></div>
@@ -361,7 +374,7 @@ function entrar() {
   cargar(vende ? 'mios' : 'ver');
 }
 $('opVer').onclick = () => { menu(false); cargar('ver'); };
-$('opBuscar').onclick = () => { menu(false); cargar('ver'); $('lugar').focus(); };
+$('opBuscar').onclick = () => { menu(false); cargar('ver'); $('filtros').scrollIntoView(); };
 $('opMios').onclick = () => { menu(false); cargar('mios'); };
 $('opVista').onclick = async () => {
   if (!await usarVista(rol() === 'vendedor' ? 'cliente' : 'vendedor'))
@@ -429,15 +442,17 @@ function tarjeta(c) {
 }
 
 function filtrar() {
-  const valor = id => modo === 'ver' ? simple($(id).value) : '';
-  const lugar = valor('lugar'), tipo = valor('tipoCuarto');
-  const maximo = (modo === 'ver' && Number($('precio').value)) || Infinity;
-  const hay = cuartos.filter(c => simple([c.department, c.city, c.zone].join(' ')).includes(lugar)
-    && simple(c.room_type).includes(tipo) && c.price <= maximo
+  const b = modo === 'ver' ? busqueda : null;
+  const hay = cuartos.filter(c => (!b || (seccionDe(c) === b.seccion
+      && (!b.dep || c.department === b.dep)
+      && (!b.prov || simple(c.city || '') === b.prov)
+      && (!b.dist || simple(c.zone) === b.dist)
+      && c.price <= b.maximo
+      && (b.tipo === 'terreno' ? simple(c.room_type) === b.tipo : simple(c.room_type).startsWith(b.tipo))))
     && (modo !== 'mios' || !pestana || seccionDe(c) === pestana));
   $('lista').replaceChildren(...hay.map(tarjeta));
   $('aviso').textContent = hay.length ? ''
-    : cuartos.length ? 'No hay cuartos con esa búsqueda.'
+    : cuartos.length ? 'No encontramos resultados. Prueba con Todo o con otro precio.'
     : modo === 'mios' ? (pestana ? 'No tienes publicaciones en esta sección.' : 'Aún no tienes publicaciones.')
     : 'Todavía no hay cuartos publicados.';
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === pestana));
@@ -465,9 +480,39 @@ async function cargar(nuevoModo) {
   // Los destacados vigentes van primero
   const destacado = c => c.featured_until && new Date(c.featured_until) > new Date() ? 1 : 0;
   cuartos = data.sort((a, b) => destacado(b) - destacado(a));
+  if (modo === 'ver') verProvincias();
   filtrar();
 }
-['lugar', 'precio', 'tipoCuarto'].forEach(id => $(id).oninput = filtrar);
+// Buscador: provincia y distrito salen de los anuncios publicados
+const tipos = { alquiler: ['Cuarto', 'Minidepartamento', 'Casa'], venta_casa: ['Casa pequeña', 'Casa grande', 'Departamento'],
+  terreno: ['Lote', 'Terreno', 'Terreno con casa'] };
+let quiere = 'alquiler', busqueda = null;
+function opciones(id, lista) {
+  const unicos = new Map(lista.filter(Boolean).map(t => [simple(t), t.trim()]));
+  $(id).replaceChildren(new Option('Todo', ''), ...[...unicos].sort().map(([v, t]) => new Option(t, v)));
+}
+const delDep = () => cuartos.filter(c => !$('dep').value || c.department === $('dep').value);
+const verDistritos = () => opciones('dist', delDep().filter(c => !$('prov').value || simple(c.city || '') === $('prov').value).map(c => c.zone));
+function verProvincias() {
+  opciones('prov', delDep().map(c => c.city));
+  verDistritos();
+}
+function elegir(seccion) {
+  quiere = seccion;
+  document.querySelectorAll('[data-busca]').forEach(x => x.setAttribute('aria-pressed', x.dataset.busca === seccion));
+  $('tipoCuarto').replaceChildren(new Option('Todo', ''), ...tipos[seccion].map(t => new Option(t, simple(t))));
+}
+document.querySelectorAll('[data-busca]').forEach(x => x.onclick = () => elegir(x.dataset.busca));
+$('dep').onchange = verProvincias;
+$('prov').onchange = verDistritos;
+$('filtros').onsubmit = e => {
+  e.preventDefault();
+  busqueda = { seccion: quiere, dep: $('dep').value, prov: $('prov').value, dist: $('dist').value,
+    maximo: Number($('precio').value) || Infinity, tipo: $('tipoCuarto').value };
+  filtrar();
+  $('lista').scrollIntoView({ behavior: 'smooth' });
+};
+elegir('alquiler');
 
 // Cuartos aprobados, visibles sin iniciar sesión
 async function cargarPublico() {
