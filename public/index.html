@@ -165,9 +165,9 @@
   #menu{gap:6px;padding:14px}
   #menu .quien{padding-bottom:10px}
   #menu button,#menu .btn{flex:none;padding:10px 14px;font-size:1rem}
-  #menu .legales{flex:none;border-top:1px solid var(--linea);padding-top:4px}
+  #menu .legales{margin-top:auto;flex:none;border-top:1px solid var(--linea);padding-top:4px}
   #menu .legales a{display:block;padding:5px 4px;color:var(--mar);text-decoration:underline;font-weight:600;font-size:.95rem}
-  #menu #salir{margin-top:auto}
+  #menu #salir{margin-top:0}
 </style>
 </head>
 <body>
@@ -239,7 +239,7 @@
     <a class="btn opcion" id="opPublicar" href="publicar.html">Publicar</a>
     <button class="opcion" id="opMios">Mis publicaciones</button>
     <button class="opcion" id="opVista">Cambiar vista</button>
-    <div class="legales"><a href="privacidad-cliente.html">Privacidad - Clientes</a><a href="terminos-cliente.html">Términos - Clientes</a><a href="privacidad-vendedor.html">Privacidad - Vendedores</a><a href="terminos-vendedor.html">Términos - Vendedores</a></div>
+    <div class="legales"><a id="opPriv" href="privacidad-cliente.html">Privacidad</a><a id="opTerm" href="terminos-cliente.html">Términos</a></div>
     <button id="salir">Cerrar sesión</button>
   </nav>
 
@@ -275,7 +275,7 @@
   </main>
 </div>
 
-<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div>Clientes: <a href="privacidad-cliente.html" style="color:#fff">Privacidad</a> / <a href="terminos-cliente.html" style="color:#fff">Términos</a></div><div>Vendedores: <a href="privacidad-vendedor.html" style="color:#fff">Privacidad</a> / <a href="terminos-vendedor.html" style="color:#fff">Términos</a></div></footer>
+<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div class="pieC">Clientes: <a href="privacidad-cliente.html" style="color:#fff">Privacidad</a> / <a href="terminos-cliente.html" style="color:#fff">Términos</a></div><div class="pieV">Vendedores: <a href="privacidad-vendedor.html" style="color:#fff">Privacidad</a> / <a href="terminos-vendedor.html" style="color:#fff">Términos</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Provincias y distritos del Perú. Primero busca ubigeo.json en la página; si no está, usa la copia pública.
@@ -461,6 +461,11 @@ function entrar() {
   $('opVista').hidden = !esDueno();
   $('opVista').textContent = 'Cambiar a vista de ' + (vende ? 'cliente' : 'vendedor');
   document.querySelectorAll('#cuentaMenu .solo').forEach(a => a.hidden = !vende);
+  // Privacidad, términos y pie según la cuenta
+  $('opPriv').href = 'privacidad-' + rol() + '.html';
+  $('opTerm').href = 'terminos-' + rol() + '.html';
+  document.querySelector('.pieC').hidden = vende;
+  document.querySelector('.pieV').hidden = !vende;
   cargar(vende ? 'mios' : 'ver');
 }
 $('opVer').onclick = () => { menu(false); cargar('ver'); };
