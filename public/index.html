@@ -238,6 +238,7 @@
     <button class="opcion" id="opBuscar">Buscar cuarto</button>
     <a class="btn opcion" id="opPublicar" href="/publicar">Publicar</a>
     <button class="opcion" id="opMios">Mis publicaciones</button>
+    <a class="btn opcion" id="opAdmin" href="perfil.html#admin" hidden>Revisar anuncios</a>
     <button class="opcion" id="opVista">Cambiar vista</button>
     <div class="legales"><a id="opPriv" href="privacidad-cliente.html">Privacidad</a><a id="opTerm" href="terminos-cliente.html">Términos</a></div>
     <button id="salir">Cerrar sesión</button>
@@ -458,7 +459,7 @@ function entrar() {
   $('rolMenu').textContent = vende ? 'Vendedor' : 'Cliente';
   $('opVer').hidden = $('opBuscar').hidden = vende;
   $('opPublicar').hidden = $('opMios').hidden = !vende;
-  $('opVista').hidden = !esDueno();
+  $('opVista').hidden = $('opAdmin').hidden = !esDueno();
   $('opVista').textContent = 'Cambiar a vista de ' + (vende ? 'cliente' : 'vendedor');
   document.querySelectorAll('#cuentaMenu .solo').forEach(a => a.hidden = !vende);
   // Privacidad, términos y pie según la cuenta
