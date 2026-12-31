@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mi cuenta | CuartoPe</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:#f5f7fc;color:#14213d;line-height:1.5}
+header{background:#0b2a6b;color:#fff;padding:14px 20px}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:1100px;width:92%;margin:20px auto;display:grid;gap:14px}
+article,form{background:#fff;border-radius:16px;padding:16px;display:grid;gap:8px;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #9bb8bf;width:100%}
+button{background:#0b2a6b;color:#fff;font-weight:700;cursor:pointer}button.rojo{background:#a32020}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+img.mini{width:90px;height:90px;object-fit:cover;border-radius:10px}
+#foto{width:110px;height:110px;border-radius:50%;background:#ff8a1f;display:grid;place-items:center;font-size:3rem;font-weight:800;object-fit:cover}
+</style></head><body>
+<header><a href="index.html">← Volver</a><h1 id="titulo"></h1></header>
+<main id="cont"></main>
+<p id="aviso" role="status" style="text-align:center"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  'https://czrtlcvniocueacvvrev.supabase.co',
+  'sb_publishable_gjdZ5-rAa7ElvEey9C3dwg_LnkupEyw'
+);
+const $ = id => document.getElementById(id);
+const decir = t => $('aviso').textContent = t;
+const crear = (e, props = {}, ...hijos) => { const n = Object.assign(document.createElement(e), props); n.append(...hijos); return n; };
+const url = ruta => db.storage.from('cuartos').getPublicUrl(ruta).data.publicUrl;
+const ok = r => { if (r.error) throw r.error; return r; };
+// Ejecuta una acción y avisa si falla
+const hacer = async f => { try { decir('Un momento…'); await f(); } catch (e) { console.error(e); decir('No se pudo. Revisa tu internet y el tamaño del archivo (máximo 50 MB).'); } };
+let usuario, vende, admin;
+
+async function subir(archivo, carpeta) {
+  const ruta = usuario.id + '/' + carpeta + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + archivo.name.split('.').pop().toLowerCase();
+  ok(await db.storage.from('cuartos').upload(ruta, archivo, { contentType: archivo.type }));
+  return ruta;
+}
+
+function verPerfil() {
+  const m = usuario.user_metadata;
+  const foto = m.foto_url ? crear('img', { id: 'foto', src: m.foto_url, alt: 'Tu foto' })
+    : crear('div', { id: 'foto', textContent: (m.nombre || usuario.email)[0].toUpperCase() });
+  const nombre = crear('input', { value: m.nombre || '', required: true, maxLength: 60 });
+  const wsp = crear('input', { value: m.whatsapp || '', type: 'tel', pattern: '9[0-9]{8}', title: '9 dígitos, empieza con 9' });
+  const archivo = crear('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+  const form = crear('form', {}, foto, crear('label', {}, 'Foto (opcional)', archivo), crear('label', {}, 'Nombre', nombre),
+    crear('label', {}, 'WhatsApp (opcional)', wsp), crear('button', { textContent: 'Guardar' }));
+  form.onsubmit = e => { e.preventDefault(); hacer(async () => {
+    const data = { nombre: nombre.value.trim(), whatsapp: wsp.value.trim() };
+    if (archivo.files[0]) data.foto_url = url(await subir(archivo.files[0], 'perfil'));
+    usuario = ok(await db.auth.updateUser({ data })).data.user;
+    $('cont').replaceChildren(); verPerfil(); decir('Guardado.');
+  }); };
+  $('cont').replaceChildren(form);
+}
+
+const resumen = (c, ...mas) => crear('article', {}, crear('h3', { textContent: c.title }),
+  crear('p', { textContent: 'S/ ' + c.price + ' · ' + [c.zone, c.city, c.department].filter(Boolean).join(', ') }), ...mas);
+
+async function verHistorial() {
+  const { data } = ok(await db.from('historial').select('*, cuartos(*)').order('created_at', { ascending: false }).limit(50));
+  return data.map(h => h.cuartos ? resumen(h.cuartos, crear('small', { textContent: 'Visto el ' + new Date(h.created_at).toLocaleString('es-PE') }))
+    : crear('article', { textContent: 'Buscaste: ' + h.busqueda }));
+}
+
+async function verFavoritos() {
+  const { data } = ok(await db.from('favoritos').select('cuarto_id, cuartos(*)'));
+  return data.filter(f => f.cuartos).map(f => resumen(f.cuartos,
+    crear('a', { href: 'https://wa.me/51' + f.cuartos.whatsapp, textContent: 'Escribir por WhatsApp', target: '_blank', rel: 'noopener' }),
+    crear('button', { textContent: 'Quitar de favoritos', onclick: () => hacer(async () => {
+      ok(await db.from('favoritos').delete().eq('cuarto_id', f.cuarto_id)); await ir(); }) })));
+}
+
+// Solo el administrador: anuncios que esperan revisión
+async function verRevision() {
+  const { data } = ok(await db.from('cuartos').select('*, listing_photos(path)').eq('status', 'pendiente').order('created_at'));
+  return data.map(c => {
+    const decidir = status => hacer(async () => {
+      ok(await db.from('cuartos').update({ status }).eq('id', c.id)); await ir(); });
+    return resumen(c,
+      crear('p', { textContent: c.room_type + ' · WhatsApp ' + c.whatsapp + ' · ' + (c.reference || '') }),
+      crear('p', { textContent: c.description }),
+      ...Object.entries(c.detalles || {}).map(([k, v]) => crear('p', { textContent: k + ': ' + v })),
+      crear('div', { className: 'fila' }, ...c.listing_photos.map(x => crear('a', { href: url(x.path), target: '_blank' },
+        crear('img', { className: 'mini', src: url(x.path), alt: 'Foto' })))),
+      c.video_path ? crear('video', { src: url(c.video_path), controls: true, preload: 'metadata', style: 'width:100%;max-height:360px' })
+        : crear('strong', { textContent: 'Sin video' }),
+      crear('div', { className: 'fila' }, crear('button', { textContent: 'Aprobar', onclick: () => decidir('aprobado') }),
+        crear('button', { textContent: 'Rechazar', className: 'rojo', onclick: () => decidir('rechazado') })));
+  });
+}
+
+async function verPanel() {
+  const { data } = ok(await db.from('cuartos').select('*, listing_photos(id, path)').eq('owner_id', usuario.id).order('created_at', { ascending: false }));
+  return Promise.all(data.map(async c => {
+    const cuenta = async type => ok(await db.from('listing_events').select('id', { count: 'exact', head: true }).eq('listing_id', c.id).eq('type', type)).count;
+    const [vistas, wsp] = await Promise.all([cuenta('vista'), cuenta('whatsapp')]);
+    const estado = c.paused ? 'Pausada' : { pendiente: 'En revisión', aprobado: 'Activa', rechazado: 'Rechazada' }[c.status];
+    const caja = resumen(c, crear('p', { textContent: `${estado} · ${vistas} vistas · ${wsp} toques a WhatsApp` }));
+    caja.append(crear('div', { className: 'fila' },
+      crear('button', { textContent: 'Editar', onclick: () => editar(c) }),
+      crear('button', { textContent: c.paused ? 'Activar' : 'Pausar', onclick: () => hacer(async () => {
+        ok(await db.from('cuartos').update({ paused: !c.paused }).eq('id', c.id)); await ir(); }) }),
+      crear('button', { textContent: 'Eliminar', className: 'rojo', onclick: e => {
+        if (e.target.textContent === 'Eliminar') return e.target.textContent = '¿Seguro? Tocar otra vez';
+        hacer(async () => {
+          const rutas = [...c.listing_photos.map(f => f.path), c.video_path].filter(Boolean);
+          ok(await db.from('cuartos').delete().eq('id', c.id));
+          if (rutas.length) await db.storage.from('cuartos').remove(rutas);
+          await ir();
+        });
+      } })));
+    return caja;
+  }));
+}
+
+function editar(c) {
+  const precio = crear('input', { type: 'number', min: 1, step: '0.01', value: c.price, required: true });
+  const texto = crear('textarea', { rows: 6, value: c.description, required: true, maxLength: 1000 });
+  const fotos = crear('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true });
+  const video = crear('input', { type: 'file', accept: 'video/mp4,video/quicktime,video/webm' });
+  const actuales = crear('div', { className: 'fila' }, ...c.listing_photos.map(f => {
+    const marca = crear('input', { type: 'checkbox', value: f.id });
+    return crear('label', {}, crear('img', { className: 'mini', src: url(f.path), alt: 'Foto' }), marca, 'Quitar');
+  }));
+  const form = crear('form', {}, crear('h3', { textContent: c.title }), crear('label', {}, 'Precio (S/)', precio),
+    crear('label', {}, 'Descripción', texto), actuales, crear('label', {}, 'Agregar fotos (hasta 6 en total)', fotos),
+    crear('label', {}, 'Cambiar video (máximo 50 MB)', video), crear('button', { textContent: 'Guardar cambios' }),
+    crear('p', { textContent: 'Al cambiar algo, el anuncio vuelve a revisión.' }));
+  form.onsubmit = e => { e.preventDefault(); hacer(async () => {
+    const quitar = [...actuales.querySelectorAll(':checked')].map(m => m.value);
+    if (c.listing_photos.length - quitar.length + fotos.files.length > 6) return decir('Máximo 6 fotos.');
+    const cambios = { price: Number(precio.value), description: texto.value.trim() };
+    if (video.files[0]) cambios.video_path = await subir(video.files[0], c.id);
+    ok(await db.from('cuartos').update(cambios).eq('id', c.id));
+    if (video.files[0] && c.video_path) await db.storage.from('cuartos').remove([c.video_path]);
+    for (const f of fotos.files) ok(await db.from('listing_photos').insert({ listing_id: c.id, path: await subir(f, c.id) }));
+    for (const id of quitar) ok(await db.from('listing_photos').delete().eq('id', id));
+    await ir(); decir('Cambios guardados.');
+  }); };
+  $('cont').replaceChildren(form);
+  scrollTo(0, 0);
+}
+
+async function ir() {
+  const vista = location.hash.slice(1);
+  const todas = { historial: ['Mi historial', verHistorial], favoritos: ['Mis favoritos', verFavoritos] };
+  if (admin) todas.admin = ['Revisar anuncios', verRevision];
+  if (vende) todas.panel = ['Mi panel de vendedor', verPanel];
+  $('cont').replaceChildren();
+  if (!todas[vista]) { $('titulo').textContent = 'Mi perfil'; decir(''); return verPerfil(); }
+  $('titulo').textContent = todas[vista][0];
+  await hacer(async () => {
+    const cajas = await todas[vista][1]();
+    $('cont').replaceChildren(...cajas);
+    decir(cajas.length ? '' : 'Todavía no hay nada aquí.');
+  });
+}
+
+db.auth.getSession().then(async ({ data }) => {
+  if (!data.session) return location.replace('index.html');
+  usuario = data.session.user;
+  vende = usuario.user_metadata.tipo_cuenta === 'vendedor';
+  admin = (await db.rpc('is_admin')).data === true;
+  addEventListener('hashchange', ir);
+  ir();
+});
+</script></body></html>
