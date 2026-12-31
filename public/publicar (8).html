@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publicar cuarto | CuartoPe</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,sans-serif;background:#f3f8f9;color:#12343d;padding:24px}
+  main{max-width:420px;margin:0 auto}
+  a{color:#0f4c5c}
+  h1{margin:32px 0 16px}
+  label{display:block;margin:16px 0 6px;font-weight:600}
+  input,button{width:100%;font:inherit;padding:14px;border-radius:10px;border:1px solid #9bb8bf}
+  button{margin-top:14px;background:#0f4c5c;color:#fff;border-color:#0f4c5c;font-weight:700;cursor:pointer}
+  button.claro{background:#fff;color:#0f4c5c}
+  button:disabled{opacity:.6}
+  #aviso{margin-top:16px;line-height:1.5}
+  select,textarea{width:100%;font:inherit;padding:14px;border-radius:10px;border:1px solid #9bb8bf;background:#fff}
+  fieldset{margin-top:16px;border:0;padding:0}
+  legend{font-weight:600}
+  .casilla{display:flex;gap:12px;align-items:center;font-weight:400;margin:10px 0}
+  .casilla input{width:24px;height:24px}
+  #vista{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  #vista img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+  #vista button{margin-top:4px;padding:6px;font-size:.9rem}
+  .boton{display:block;text-align:center;margin-top:16px;padding:14px;border-radius:10px;background:#0f4c5c;color:#fff;font-weight:700;text-decoration:none}
+  [hidden]{display:none}
+  .atras{display:inline-block;padding:10px 0;font-weight:700;text-decoration:none}
+  .reglas{margin-top:20px;padding:14px;border-radius:10px;background:#e4eef0;line-height:1.5}
+  .reglas ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+  <a class="atras" href="index.html">← Volver</a>
+    <button id="cerrar" type="button" class="claro">Cerrar sesión</button>
+
+  <section id="soloVendedor" hidden>
+    <h1>Solo los vendedores pueden publicar</h1>
+    <p>Has iniciado sesión con una cuenta de cliente.</p>
+    <a class="boton" href="index.html">Volver al inicio</a>
+  </section>
+
+  <form id="form" hidden>
+    <h1 id="encabezado">Publica tu cuarto</h1>
+    <div role="note" style="margin-top:12px;padding:14px;border-radius:12px;background:#fff1de;border:2px solid #ff8a1f"><strong>⚠️ Advertencia</strong>
+      <p>Las fotos y el video son obligatorios y deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu anuncio quedará en revisión y puede ser aprobado o rechazado.</p></div>
+    <label for="seccion">Sección</label>
+    <select id="seccion"><option value="alquiler">Alquiler</option><option value="venta_casa">Venta de casa</option><option value="terreno">Venta de terrenos</option></select>
+    <label for="title">Título del cuarto</label>
+    <input id="title" required minlength="5" maxlength="100">
+    <label for="price">Precio mensual en soles</label>
+    <input id="price" type="number" inputmode="decimal" min="1" max="999999999" step="0.01" required>
+    <label for="department">Departamento</label><select id="department" required><option value="">Elige una opción</option><option>Amazonas</option><option>Áncash</option><option>Apurímac</option><option>Arequipa</option><option>Ayacucho</option><option>Cajamarca</option><option>Callao</option><option>Cusco</option><option>Huancavelica</option><option>Huánuco</option><option>Ica</option><option>Junín</option><option>La Libertad</option><option>Lambayeque</option><option>Lima</option><option>Loreto</option><option>Madre de Dios</option><option>Moquegua</option><option>Pasco</option><option>Piura</option><option>Puno</option><option>San Martín</option><option>Tacna</option><option>Tumbes</option><option>Ucayali</option></select>
+    <label for="province">Provincia</label><input id="province" required maxlength="60">
+    <label for="zone">Distrito</label>
+    <input id="zone" required maxlength="60">
+    <label for="reference">Dirección o referencia de la zona</label>
+    <input id="reference" required maxlength="200" placeholder="Ejemplo: a 2 cuadras de la plaza">
+    <fieldset data-sec="alquiler">
+    <label for="room_type">Tipo</label>
+    <select id="room_type" required><option value="">Elige una opción</option><option value="Cuarto solo">Cuarto solo</option><option value="Cuarto con baño propio">Cuarto con baño propio</option><option value="Minidepartamento">Minidepartamento</option></select>
+    <label for="bath">Baño</label>
+    <select id="bath" required><option value="">Elige una opción</option><option value="si">Propio</option><option value="no">Compartido</option></select>
+    <label for="amoblado">¿Está amoblado?</label>
+    <select id="amoblado" required><option value="">Elige una opción</option><option value="si">Sí</option><option value="no">No</option></select>
+    <fieldset><legend>Servicios incluidos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="internet">Internet</label><label class="casilla"><input type="checkbox" name="servicio" value="cable">Cable</label></fieldset>
+    </fieldset>
+    <fieldset data-sec="venta_casa"><label for="tipo_venta_casa">Tipo</label><select id="tipo_venta_casa" required><option value="">Elige una opción</option><option>Casa pequeña</option><option>Casa grande</option><option>Departamento</option></select><label for="area_casa">Área en m2</label><input id="area_casa" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="habitaciones">Número de habitaciones</label><input id="habitaciones" type="number" inputmode="decimal" min="0" step="1" required><label for="banos">Número de baños</label><input id="banos" type="number" inputmode="decimal" min="0" step="1" required><label for="pisos">Número de pisos</label><input id="pisos" type="number" inputmode="decimal" min="0" step="1" required><label for="cochera">¿Tiene cochera?</label><select id="cochera" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
+    <fieldset data-sec="terreno"><label for="tipo_terreno">Tipo</label><select id="tipo_terreno" required><option value="">Elige una opción</option><option>Lote</option><option>Terreno</option><option>Terreno con casa</option></select><label for="area_terreno">Área total en m2</label><input id="area_terreno" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="frente">Frente en metros</label><input id="frente" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="fondo">Fondo en metros</label><input id="fondo" type="number" inputmode="decimal" min="0.01" step="0.01" required><fieldset><legend>Servicios que tiene</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">desagüe</label></fieldset><label for="pista">¿Tiene acceso a pista?</label><select id="pista" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
+    <label for="description">Descripción</label>
+    <textarea id="description" rows="6" maxlength="1000" required placeholder="Detalla qué incluye, baño propio o compartido, agua, luz, internet y medidas"></textarea>
+    <label for="whatsapp">Número de WhatsApp (9 dígitos)</label>
+    <input id="whatsapp" type="tel" inputmode="numeric" required maxlength="9" placeholder="912345678">
+    <label for="fotos">Fotos del cuarto (hasta 6)</label>
+    <input id="fotos" type="file" accept="image/*" multiple>
+    <div id="vista"></div>
+    <p>Fotos obligatorias: que se vea todo el lugar, sin cortes ni borrosas.</p>
+    <label for="video">Video obligatorio: recorre todo el lugar (máximo 50 MB)</label>
+    <input id="video" type="file" accept="video/mp4,video/quicktime,video/webm" required>
+    <div class="reglas"><strong>Reglas de CuartoPe</strong><ul id="reglas"></ul></div>
+    <label class="casilla"><input id="acepto" type="checkbox" required>Acepto las reglas de CuartoPe</label>
+    <label id="legalC" style="display:flex;gap:10px;align-items:flex-start;text-align:left"><input id="legal" type="checkbox" required style="width:24px;height:24px;flex:none"><span>Acepto los <a href="terminos-vendedor.html" target="_blank">Términos y Condiciones del Vendedor</a> y la <a href="privacidad-vendedor.html" target="_blank">Política de Privacidad del Vendedor</a></span></label>
+    <button id="enviar">Publicar cuarto</button>
+  </form>
+
+  <section id="listo" hidden>
+    <h1>Tu anuncio fue enviado y está en revisión</h1>
+    <p>Se verá en la página cuando sea aprobado.</p>
+    <a class="boton" href="index.html">Volver al inicio</a>
+  </section>
+
+  <p id="aviso" role="status">Cargando…</p>
+</main>
+
+<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div>Vendedores: <a href="privacidad-vendedor.html" style="color:#fff">Privacidad</a> / <a href="terminos-vendedor.html" style="color:#fff">Términos</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Provincias y distritos del Perú. Primero busca ubigeo.json en la página; si no está, usa la copia pública.
+const FUENTES = ['ubigeo.json', 'https://cdn.jsdelivr.net/gh/rootscale/ubigeo-peru@master/ubigeo-peru.json'];
+const clave = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const bonito = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase()) : t;
+
+async function cargarUbigeo() {
+  for (const url of FUENTES) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      const datos = await r.json();
+      const filas = Array.isArray(datos) ? datos : datos.inei || Object.values(datos)[0];
+      const arbol = {};
+      const deps = filas.filter(f => f.provincia === '00');
+      for (const d of deps) {
+        const provincias = {};
+        for (const p of filas.filter(f => f.departamento === d.departamento && f.provincia !== '00' && f.distrito === '00')) {
+          provincias[bonito(p.nombre)] = filas.filter(f => f.departamento === d.departamento
+            && f.provincia === p.provincia && f.distrito !== '00').map(f => bonito(f.nombre));
+        }
+        arbol[clave(d.nombre)] = provincias;
+      }
+      if (deps.length) return arbol;
+    } catch (e) { console.error(e); }
+  }
+  return null;
+}
+
+// Une las casillas de departamento, provincia y distrito
+async function conectarLugares(dep, prov, dist, conTodo, aviso) {
+  let arbol = null;
+  const lista = (campo, nombres) => {
+    let d = document.getElementById(campo.id + '-lista');
+    if (!d) {
+      d = document.createElement('datalist');
+      d.id = campo.id + '-lista';
+      campo.after(d);
+      campo.setAttribute('list', d.id);
+      campo.autocomplete = 'off';
+    }
+    d.replaceChildren(...(conTodo ? ['Todo', ...nombres] : nombres).map(n => new Option(n, n)));
+  };
+  const provincias = () => (arbol && arbol[clave(dep.value)]) || {};
+  const distritos = () => {
+    const nombre = Object.keys(provincias()).find(n => clave(n) === clave(prov.value));
+    lista(dist, nombre ? provincias()[nombre] : []);
+  };
+  const todo = () => { lista(prov, Object.keys(provincias()).sort()); distritos(); };
+  dep.addEventListener('change', () => { prov.value = dist.value = ''; todo(); });
+  prov.addEventListener('input', () => { dist.value = ''; distritos(); });
+  todo();
+  arbol = await cargarUbigeo();
+  if (!arbol && aviso) aviso('No se cargó la lista de lugares. Puedes escribir el nombre.');
+  todo();
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const decir = texto => $('aviso').textContent = texto;
+const db = supabase.createClient(
+  'https://czrtlcvniocueacvvrev.supabase.co',
+  'sb_publishable_gjdZ5-rAa7ElvEey9C3dwg_LnkupEyw'
+);
+let usuario, fotos = [];
+
+async function empezar() {
+  const { data, error } = await db.auth.getSession();
+  if (error) return decir('No se pudo revisar tu sesión. Recarga la página.');
+  if (!data.session) return location.replace('index.html');
+  usuario = data.session.user;
+  if (usuario.user_metadata.acepto_vendedor) {
+    $('legalC').style.display = 'none';
+    $('legal').disabled = true;
+  }
+  decir('');
+  $(usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'form' : 'soloVendedor').hidden = false;
+}
+
+// Achica cada foto para que suba rápido y no pase el límite de tamaño
+async function achicar(archivo) {
+  const img = await createImageBitmap(archivo);
+  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.round(img.width * escala);
+  lienzo.height = Math.round(img.height * escala);
+  const dibujo = lienzo.getContext('2d');
+  dibujo.fillStyle = '#fff';
+  dibujo.fillRect(0, 0, lienzo.width, lienzo.height);
+  dibujo.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+  const foto = await new Promise(ok => lienzo.toBlob(ok, 'image/jpeg', 0.82));
+  if (!foto) throw new Error('foto');
+  return foto;
+}
+
+function verFotos() {
+  $('vista').replaceChildren(...fotos.map((foto, i) => {
+    const caja = document.createElement('div');
+    const img = document.createElement('img');
+    img.src = foto.url;
+    img.alt = 'Foto ' + (i + 1);
+    const quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'claro';
+    quitar.textContent = 'Quitar';
+    quitar.onclick = () => { fotos.splice(i, 1); verFotos(); };
+    caja.append(img, quitar);
+    return caja;
+  }));
+}
+
+$('fotos').addEventListener('change', async e => {
+  const elegidas = [...e.target.files];
+  e.target.value = '';
+  decir('Preparando fotos…');
+  $('enviar').disabled = true;
+  let aviso = '';
+  for (const archivo of elegidas) {
+    if (fotos.length >= 6) { aviso = 'Solo se permiten 6 fotos.'; break; }
+    try {
+      const datos = await achicar(archivo);
+      fotos.push({ datos, url: URL.createObjectURL(datos) });
+    } catch {
+      aviso = 'Una foto no se pudo abrir. Usa fotos JPG o PNG.';
+    }
+  }
+  verFotos();
+  decir(aviso);
+  $('enviar').disabled = false;
+});
+
+$('room_type').addEventListener('change', () => {
+  if ($('room_type').value === 'Cuarto con baño propio') $('bath').value = 'si';
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const texto = id => $(id).value.trim();
+  if (texto('title').length < 5) return decir('El título debe tener al menos 5 letras.');
+  if (!texto('zone') || !texto('reference') || !texto('description'))
+    return decir('Completa el distrito, la referencia y la descripción.');
+  if (!/^9\d{8}$/.test(texto('whatsapp')))
+    return decir('El WhatsApp debe tener 9 dígitos y empezar con 9.');
+  if (!fotos.length) return decir('Agrega al menos una foto.');
+  const video = $('video').files[0];
+  if (!video) return decir('El video es obligatorio.');
+  if (video.size > 50 * 1024 * 1024) return decir('El video pasa de 50 MB. Grábalo más corto o en menor calidad.');
+  if (!$('legal').disabled && !$('legal').checked) return decir('Para publicar debes aceptar los Términos y la Política de Privacidad.');
+  if (!$('acepto').checked) return decir('Para publicar debes aceptar las reglas de CuartoPe.');
+
+  $('enviar').disabled = true;
+  if (!$('legal').disabled) {
+    const r = await db.auth.updateUser({ data: { acepto_vendedor: new Date().toISOString() } });
+    if (r.error) { $('enviar').disabled = false; return decir('No se pudo guardar tu aceptación. Inténtalo otra vez.'); }
+  }
+  decir('Enviando tu cuarto. No cierres la página…');
+  const subidas = [];
+  let id;
+  try {
+    const nuevo = await db.from('cuartos').insert({
+      owner_id: usuario.id,
+      status: 'pendiente',
+      seccion: $('seccion').value,
+      title: texto('title'),
+      price: Number($('price').value),
+      department: $('department').value,
+      city: texto('province'),
+      zone: texto('zone'),
+      reference: texto('reference'),
+      room_type: { alquiler: $('room_type').value, venta_casa: $('tipo_venta_casa').value, terreno: $('tipo_terreno').value }[$('seccion').value],
+      detalles: detalles(),
+      private_bath: !$('bath').disabled && $('bath').value === 'si',
+      amoblado: !$('amoblado').disabled && $('amoblado').value === 'si',
+      services: [...document.querySelectorAll('[data-sec]:not([hidden]) [name=servicio]:checked')].map(c => c.value),
+      description: texto('description'),
+      rules: secciones[$('seccion').value][3].join('. ') + '.',
+      whatsapp: texto('whatsapp')
+    }).select('id').single();
+    if (nuevo.error) throw nuevo.error;
+    id = nuevo.data.id;
+    decir('Subiendo el video…');
+    const rutaVideo = usuario.id + '/' + id + '/video.' + video.name.split('.').pop().toLowerCase();
+    const v = await db.storage.from('cuartos').upload(rutaVideo, video, { contentType: video.type });
+    if (v.error) throw v.error;
+    subidas.push(rutaVideo);
+    const g = await db.from('cuartos').update({ video_path: rutaVideo }).eq('id', id);
+    if (g.error) throw g.error;
+
+    for (let i = 0; i < fotos.length; i++) {
+      decir('Subiendo foto ' + (i + 1) + ' de ' + fotos.length + '…');
+      const ruta = usuario.id + '/' + id + '/' + (i + 1) + '.jpg';
+      const subida = await db.storage.from('cuartos').upload(ruta, fotos[i].datos, { contentType: 'image/jpeg' });
+      if (subida.error) throw subida.error;
+      subidas.push(ruta);
+      const fila = await db.from('listing_photos').insert({ listing_id: id, path: ruta });
+      if (fila.error) throw fila.error;
+    }
+    $('form').hidden = true;
+    $('listo').hidden = false;
+    setTimeout(() => location.href = 'index.html', 2500); // vuelve a Mis publicaciones
+    decir('');
+    scrollTo(0, 0);
+  } catch (error) {
+    console.error(error);
+    try {
+      if (subidas.length) await db.storage.from('cuartos').remove(subidas);
+      if (id) await db.from('cuartos').delete().eq('id', id);
+    } catch (otro) { console.error(otro); }
+    decir('No se pudo publicar tu cuarto. Revisa tu internet e inténtalo otra vez. Si sigue igual, cierra sesión y vuelve a entrar.');
+    $('enviar').disabled = false;
+  }
+});
+
+const venta = ['Información verdadera, precio y medidas reales', 'Fotos reales de la propiedad', 'Ser el dueño o estar autorizado',
+  'Documentos en regla, sin mentir sobre el título', 'Prohibido pedir adelantos por WhatsApp o Yape', 'Número de WhatsApp real y responder a los interesados'];
+const secciones = {
+  alquiler: ['Publicar alquiler', 'Precio mensual en soles', 'Dirección o referencia de la zona', ['Pago puntual en la fecha acordada', 'No subarrendar',
+    'Cuidar el inmueble: los daños los paga el inquilino', 'Respeto, nada de bulla de noche', 'Visitas solo con permiso del dueño', 'Avisar la salida con 15 días de anticipación']],
+  venta_casa: ['Publicar casa', 'Precio de venta en soles', 'Dirección o referencia', venta],
+  terreno: ['Publicar terreno', 'Precio de venta en soles', 'Ubicación o referencia', venta]
+};
+function marcarSeccion() {
+  const elegida = $('seccion').value;
+  const [titulo, precio, lugar, reglas] = secciones[elegida];
+  $('encabezado').textContent = titulo;
+  const rotulo = (id, t) => document.querySelector('label[for=' + id + ']').textContent = t;
+  rotulo('price', precio);
+  rotulo('reference', lugar);
+  rotulo('title', 'Título del anuncio');
+  rotulo('fotos', 'Fotos (hasta 6)');
+  document.querySelectorAll('[data-sec]').forEach(f => f.hidden = f.disabled = f.dataset.sec !== elegida);
+  $('reglas').replaceChildren(...reglas.map(r => Object.assign(document.createElement('li'), { textContent: r })));
+  $('acepto').checked = false;
+  $('enviar').textContent = titulo;
+}
+// Los datos propios de cada tipo de anuncio
+function detalles() {
+  const docs = [...document.querySelectorAll('[data-sec]:not([hidden]) [name=doc]:checked')].map(c => c.value).join(', ') || 'No indicados';
+  if ($('seccion').value === 'venta_casa') return { 'Área (m2)': $('area_casa').value, 'Habitaciones': $('habitaciones').value,
+    'Baños': $('banos').value, 'Pisos': $('pisos').value, 'Cochera': $('cochera').value, 'Documentos': docs };
+  if ($('seccion').value === 'terreno') return { 'Área total (m2)': $('area_terreno').value, 'Frente (m)': $('frente').value,
+    'Fondo (m)': $('fondo').value, 'Acceso a pista': $('pista').value, 'Documentos': docs };
+  return {};
+}
+const pedida = (new URLSearchParams(location.search).get('seccion') || '').replace('-', '_');
+if (secciones[pedida]) {
+  $('seccion').value = pedida;
+  $('seccion').hidden = true;
+  document.querySelector('label[for=seccion]').hidden = true;
+}
+$('seccion').addEventListener('change', marcarSeccion);
+marcarSeccion();
+
+$('cerrar').addEventListener('click', async () => {
+  await db.auth.signOut();
+  location.href = 'index.html';
+});
+
+conectarLugares($('department'), $('province'), $('zone'), false).catch(e => console.error('Lugares:', e));
+empezar();
+</script>
+</body>
+</html>
