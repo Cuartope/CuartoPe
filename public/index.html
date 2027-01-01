@@ -332,7 +332,7 @@
   <form id="form" hidden>
     <h1 id="encabezado">Publica tu cuarto</h1>
     <div role="note" style="margin-top:12px;padding:14px;border-radius:12px;background:#fff1de;border:2px solid #ff8a1f"><strong>⚠️ Advertencia</strong>
-      <p>Las fotos y el video son obligatorios y deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu publicación quedará en revisión y puede ser aprobada o rechazada.</p></div>
+      <p>Las fotos son obligatorias y el video es opcional (recomendado); deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu publicación quedará en revisión y puede ser aprobada o rechazada.</p></div>
     <input type="hidden" id="seccion">
     <fieldset id="campos" hidden disabled>
     <label for="title">Título del cuarto</label>
@@ -356,8 +356,8 @@
     <input id="fotos" type="file" accept="image/*" multiple>
     <div id="vista"></div>
     <p>Fotos obligatorias: que se vea todo el lugar, sin cortes ni borrosas.</p>
-    <label for="video">Video obligatorio: recorre todo el lugar (máximo 50 MB)</label>
-    <input id="video" type="file" accept="video/mp4,video/quicktime,video/webm" required>
+    <label for="video">Video opcional (recomendado): recorre todo el lugar y tu publicación se verá más confiable (máximo 50 MB)</label>
+    <input id="video" type="file" accept="video/mp4,video/quicktime,video/webm"><p id="avisoVideo" role="alert"></p>
     <div class="reglas"><strong>Reglas para vendedores</strong><ul id="reglas"></ul></div>
     <label class="casilla"><input id="acepto" type="checkbox" required>Acepto las reglas para vendedores de CuartoPe</label>
     <label id="legalC" style="display:flex;gap:10px;align-items:flex-start;text-align:left"><input id="legal" type="checkbox" required style="width:24px;height:24px;flex:none"><span>Acepto los <a href="#" data-legal="terminos-vendedor">Términos y Condiciones del Vendedor</a> y la <a href="#" data-legal="privacidad-vendedor">Política de Privacidad del Vendedor</a></span></label>
@@ -412,7 +412,7 @@ img.mini{width:90px;height:90px;object-fit:cover;border-radius:10px}
 <template id="t-terminos-vendedor"><h1>Términos y Condiciones del Vendedor</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
 <section><h2>Publicación verdadera</h2><p>El precio, las medidas, las fotos, el video y la descripción deben ser reales. Eres responsable de lo que publicas.</p></section>
 <section><h2>El lugar debe ser tuyo</h2><p>Solo puedes publicar un lugar propio o que tengas permiso para ofrecer.</p></section>
-<section><h2>Video obligatorio</h2><p>Debes subir un video que muestre todo el cuarto, casa o terreno.</p></section>
+<section><h2>Video opcional</h2><p>El video es opcional y recomendado. Si subes uno, debe mostrar el lugar que publicas.</p></section>
 <section><h2>Estafas</h2><p>Están prohibidas las estafas y los adelantos falsos. Si estafas se borra tu cuenta y tus publicaciones, y puedes ser denunciado.</p></section>
 <section><h2>Revisión</h2><p>CuartoPe puede rechazar, pausar o eliminar publicaciones que no cumplan.</p></section>
 <section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:cuartospe77@gmail.com">cuartospe77@gmail.com</a>.</p></section>
@@ -965,6 +965,17 @@ $('fotos').addEventListener('change', async e => {
   $('enviar').disabled = false;
 });
 
+$('video').addEventListener('change', () => {
+  const archivo = $('video').files[0];
+  let aviso = '';
+  if (archivo && !['video/mp4', 'video/quicktime', 'video/webm'].includes(archivo.type))
+    aviso = 'Ese archivo no es un video compatible (MP4, MOV o WEBM). Puedes publicar sin video o elegir otro.';
+  else if (archivo && archivo.size > 50 * 1024 * 1024)
+    aviso = 'El video pasa de 50 MB. Puedes publicar sin video o elegir uno más corto.';
+  if (aviso) $('video').value = '';
+  $('avisoVideo').textContent = aviso;
+});
+
 $('room_type').addEventListener('change', () => {
   if ($('room_type').value === 'Cuarto con baño') $('bath').value = 'si';
 });
@@ -979,9 +990,7 @@ $('form').addEventListener('submit', async e => {
   if (!/^9\d{8}$/.test(texto('whatsapp')))
     return decir('El WhatsApp debe tener 9 dígitos y empezar con 9.');
   if (!fotos.length) return decir('Agrega al menos una foto.');
-  const video = $('video').files[0];
-  if (!video) return decir('El video es obligatorio.');
-  if (video.size > 50 * 1024 * 1024) return decir('El video pasa de 50 MB. Grábalo más corto o en menor calidad.');
+  const video = $('video').files[0]; // opcional
   if (!$('legal').disabled && !$('legal').checked) return decir('Para publicar debes aceptar los Términos y la Política de Privacidad.');
   if (!$('acepto').checked) return decir('Para publicar debes aceptar las reglas de CuartoPe.');
 
@@ -1015,13 +1024,22 @@ $('form').addEventListener('submit', async e => {
     }).select('id').single();
     if (nuevo.error) throw nuevo.error;
     id = nuevo.data.id;
-    decir('Subiendo el video…');
-    const rutaVideo = usuario.id + '/' + id + '/video.' + video.name.split('.').pop().toLowerCase();
-    const v = await db.storage.from('cuartos').upload(rutaVideo, video, { contentType: video.type });
-    if (v.error) throw v.error;
-    subidas.push(rutaVideo);
-    const g = await db.from('cuartos').update({ video_path: rutaVideo }).eq('id', id);
-    if (g.error) throw g.error;
+    // Si el video falla, la publicación sigue sin él
+    let falloVideo = false;
+    if (video) {
+      decir('Subiendo el video…');
+      const rutaVideo = usuario.id + '/' + id + '/video.' + video.name.split('.').pop().toLowerCase();
+      try {
+        const v = await db.storage.from('cuartos').upload(rutaVideo, video, { contentType: video.type });
+        if (v.error) throw v.error;
+        const g = await db.from('cuartos').update({ video_path: rutaVideo }).eq('id', id);
+        if (g.error) throw g.error;
+        subidas.push(rutaVideo);
+      } catch (error) {
+        console.error(error);
+        falloVideo = true;
+      }
+    }
 
     for (let i = 0; i < fotos.length; i++) {
       decir('Subiendo foto ' + (i + 1) + ' de ' + fotos.length + '…');
@@ -1039,6 +1057,7 @@ $('form').addEventListener('submit', async e => {
       'ciudad/distrito': texto('province') + ' / ' + texto('zone'), fecha: new Date().toLocaleString('es-PE') });
     $('form').hidden = true;
     $('listo').hidden = false;
+    if (falloVideo) $('listo').append(Object.assign(document.createElement('p'), { textContent: 'Se publicó sin video porque no se pudo subir. Puedes agregarlo luego con Editar.' }));
     setTimeout(() => location.hash = '', 2500); // vuelve a Mis publicaciones
     decir('');
     scrollTo(0, 0);
