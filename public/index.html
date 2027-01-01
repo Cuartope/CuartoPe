@@ -322,8 +322,6 @@
     <h1 id="encabezado">Publica tu cuarto</h1>
     <div role="note" style="margin-top:12px;padding:14px;border-radius:12px;background:#fff1de;border:2px solid #ff8a1f"><strong>⚠️ Advertencia</strong>
       <p>Las fotos y el video son obligatorios y deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu publicación quedará en revisión y puede ser aprobada o rechazada.</p></div>
-    <p><strong>¿Qué vas a publicar?</strong></p>
-    <div class="tipos"><button type="button" class="claro" data-pub="alquiler">Alquiler</button><button type="button" class="claro" data-pub="venta_casa">Venta de casa</button><button type="button" class="claro" data-pub="terreno">Venta de terreno</button></div>
     <input type="hidden" id="seccion">
     <fieldset id="campos" hidden disabled>
     <label for="title">Título del cuarto</label>
@@ -995,7 +993,6 @@ function marcarSeccion(elegida) {
   rotulo('price', precio);
   rotulo('title', 'Título de tu publicación');
   rotulo('fotos', 'Fotos (hasta 6)');
-  root.querySelectorAll('[data-pub]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pub === elegida));
   root.querySelectorAll('[data-sec]').forEach(f => f.hidden = f.disabled = f.dataset.sec !== elegida);
   $('reglas').replaceChildren(...reglas.map(r => Object.assign(document.createElement('li'), { textContent: r })));
   $('acepto').checked = false;
@@ -1026,9 +1023,9 @@ async function listasDeLugar() {
   }
   decir('No se cargaron las listas de provincias y distritos. Escribe los nombres o recarga la página.');
 }
-root.querySelectorAll('[data-pub]').forEach(b => b.addEventListener('click', () => marcarSeccion(b.dataset.pub)));
 const pedida = (param || '').replace('-', '_');
 if (secciones[pedida]) marcarSeccion(pedida);
+else location.hash = ''; // sin categoría: se elige en Mis publicaciones
 
 
 listasDeLugar().catch(e => console.error('Lugares:', e));
