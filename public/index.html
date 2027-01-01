@@ -227,7 +227,7 @@
   </header>
 
   <button id="subir" type="button" aria-label="Volver arriba" hidden>↑</button>
-  <div id="cuentaMenu" hidden><a href="#perfil">Mi perfil</a><a href="#historial">Mi historial</a><a href="#favoritos">Mis favoritos</a><a class="solo" href="#panel">Mi panel de vendedor</a><a class="solo" href="#publicar/alquiler">Publicar</a><a href="#" id="salir2">Cerrar sesión</a></div>
+  <div id="cuentaMenu" hidden><a href="#perfil">Mi perfil</a><a href="#historial">Mi historial</a><a href="#favoritos">Mis favoritos</a><a class="solo" href="#panel">Mi panel de vendedor</a><a class="solo" href="#publicar">Publicar</a><a href="#" id="salir2">Cerrar sesión</a></div>
   <div id="velo" hidden></div>
   <nav id="menu" aria-label="Menú" hidden>
     <div class="quien">
@@ -236,9 +236,9 @@
     </div>
     <button class="opcion" id="opVer">Ver cuartos</button>
     <button class="opcion" id="opBuscar">Buscar cuarto</button>
-    <a class="btn opcion" id="opPublicar" href="#publicar/alquiler">Publicar</a>
+    <a class="btn opcion" id="opPublicar" href="#publicar">Publicar</a>
     <button class="opcion" id="opMios">Mis publicaciones</button>
-    <a class="btn opcion" id="opAdmin" href="#admin" hidden>Revisar anuncios</a>
+    <a class="btn opcion" id="opAdmin" href="#admin" hidden>Revisar publicaciones</a>
     <button class="opcion" id="opVista">Cambiar vista</button>
     <div class="legales"><a id="opPriv" href="#" data-legal="privacidad-cliente">Privacidad</a><a id="opTerm" href="#" data-legal="terminos-cliente">Términos</a></div>
     <button id="salir">Cerrar sesión</button>
@@ -306,8 +306,11 @@
   .atras{display:inline-block;padding:10px 0;font-weight:700;text-decoration:none}
   .reglas{margin-top:20px;padding:14px;border-radius:10px;background:#e4eef0;line-height:1.5}
   .reglas ul{padding-left:20px}
+  .tipos{display:grid;gap:8px}
+  .tipos button{margin:0}
+  .tipos button[aria-pressed="true"]{background:#0f4c5c;color:#fff}
+  [hidden]{display:none!important}
 </style><main>
-      <button id="cerrar" type="button" class="claro">Cerrar sesión</button>
 
   <section id="soloVendedor" hidden>
     <h1>Solo los vendedores pueden publicar</h1>
@@ -318,30 +321,24 @@
   <form id="form" hidden>
     <h1 id="encabezado">Publica tu cuarto</h1>
     <div role="note" style="margin-top:12px;padding:14px;border-radius:12px;background:#fff1de;border:2px solid #ff8a1f"><strong>⚠️ Advertencia</strong>
-      <p>Las fotos y el video son obligatorios y deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu anuncio quedará en revisión y puede ser aprobado o rechazado.</p></div>
-    <label for="seccion">Sección</label>
-    <select id="seccion"><option value="alquiler">Alquiler</option><option value="venta_casa">Venta de casa</option><option value="terreno">Venta de terrenos</option></select>
+      <p>Las fotos y el video son obligatorios y deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu publicación quedará en revisión y puede ser aprobada o rechazada.</p></div>
+    <p><strong>¿Qué vas a publicar?</strong></p>
+    <div class="tipos"><button type="button" class="claro" data-pub="alquiler">Alquiler</button><button type="button" class="claro" data-pub="venta_casa">Venta de casa</button><button type="button" class="claro" data-pub="terreno">Venta de terreno</button></div>
+    <input type="hidden" id="seccion">
+    <fieldset id="campos" hidden disabled>
     <label for="title">Título del cuarto</label>
     <input id="title" required minlength="5" maxlength="100">
     <label for="price">Precio mensual en soles</label>
     <input id="price" type="number" inputmode="decimal" min="1" max="999999999" step="0.01" required>
     <label for="department">Departamento</label><select id="department" required><option value="">Elige una opción</option><option>Amazonas</option><option>Áncash</option><option>Apurímac</option><option>Arequipa</option><option>Ayacucho</option><option>Cajamarca</option><option>Callao</option><option>Cusco</option><option>Huancavelica</option><option>Huánuco</option><option>Ica</option><option>Junín</option><option>La Libertad</option><option>Lambayeque</option><option>Lima</option><option>Loreto</option><option>Madre de Dios</option><option>Moquegua</option><option>Pasco</option><option>Piura</option><option>Puno</option><option>San Martín</option><option>Tacna</option><option>Tumbes</option><option>Ucayali</option></select>
-    <label for="province">Provincia</label><input id="province" required maxlength="60">
+    <label for="province">Provincia</label><select id="province" required><option value="">Elige primero el departamento</option></select>
     <label for="zone">Distrito</label>
-    <input id="zone" required maxlength="60">
+    <select id="zone" required><option value="">Elige primero la provincia</option></select>
     <label for="reference">Dirección o referencia de la zona</label>
     <input id="reference" required maxlength="200" placeholder="Ejemplo: a 2 cuadras de la plaza">
-    <fieldset data-sec="alquiler">
-    <label for="room_type">Tipo</label>
-    <select id="room_type" required><option value="">Elige una opción</option><option value="Cuarto solo">Cuarto solo</option><option value="Cuarto con baño propio">Cuarto con baño propio</option><option value="Minidepartamento">Minidepartamento</option></select>
-    <label for="bath">Baño</label>
-    <select id="bath" required><option value="">Elige una opción</option><option value="si">Propio</option><option value="no">Compartido</option></select>
-    <label for="amoblado">¿Está amoblado?</label>
-    <select id="amoblado" required><option value="">Elige una opción</option><option value="si">Sí</option><option value="no">No</option></select>
-    <fieldset><legend>Servicios incluidos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="internet">Internet</label><label class="casilla"><input type="checkbox" name="servicio" value="cable">Cable</label></fieldset>
-    </fieldset>
-    <fieldset data-sec="venta_casa"><label for="tipo_venta_casa">Tipo</label><select id="tipo_venta_casa" required><option value="">Elige una opción</option><option>Casa pequeña</option><option>Casa grande</option><option>Departamento</option></select><label for="area_casa">Área en m2</label><input id="area_casa" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="habitaciones">Número de habitaciones</label><input id="habitaciones" type="number" inputmode="decimal" min="0" step="1" required><label for="banos">Número de baños</label><input id="banos" type="number" inputmode="decimal" min="0" step="1" required><label for="pisos">Número de pisos</label><input id="pisos" type="number" inputmode="decimal" min="0" step="1" required><label for="cochera">¿Tiene cochera?</label><select id="cochera" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
-    <fieldset data-sec="terreno"><label for="tipo_terreno">Tipo</label><select id="tipo_terreno" required><option value="">Elige una opción</option><option>Lote</option><option>Terreno</option><option>Terreno con casa</option></select><label for="area_terreno">Área total en m2</label><input id="area_terreno" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="frente">Frente en metros</label><input id="frente" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="fondo">Fondo en metros</label><input id="fondo" type="number" inputmode="decimal" min="0.01" step="0.01" required><fieldset><legend>Servicios que tiene</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">desagüe</label></fieldset><label for="pista">¿Tiene acceso a pista?</label><select id="pista" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
+    <fieldset data-sec="alquiler"><label for="room_type">Tipo</label><select id="room_type" required><option value="">Elige una opción</option><option>Cuarto solo</option><option>Cuarto con baño</option><option>Departamento</option><option>Casa</option></select><label for="bath">Baño</label><select id="bath" required><option value="">Elige una opción</option><option value="si">Propio</option><option value="no">Compartido</option></select><label for="amoblado">¿Está amoblado?</label><select id="amoblado" required><option value="">Elige una opción</option><option value="si">Sí</option><option value="no">No</option></select><fieldset><legend>Servicios incluidos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="internet">Internet</label><label class="casilla"><input type="checkbox" name="servicio" value="cable">Cable</label></fieldset></fieldset>
+    <fieldset data-sec="venta_casa"><label for="area_casa">Área en m²</label><input id="area_casa" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="habitaciones">Número de cuartos</label><input id="habitaciones" type="number" inputmode="decimal" min="0" step="1" required><label for="banos">Número de baños</label><input id="banos" type="number" inputmode="decimal" min="0" step="1" required><label for="papeles_casa">¿Tiene título de propiedad o constancia de posesión?</label><select id="papeles_casa" required><option value="">Elige una opción</option><option>Título de propiedad</option><option>Constancia de posesión</option><option>Ninguno de los dos</option></select><fieldset><legend>Servicios</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">Desagüe</label></fieldset></fieldset>
+    <fieldset data-sec="terreno"><label for="area_terreno">Área en m²</label><input id="area_terreno" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="frente">Medida del frente en metros</label><input id="frente" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="fondo">Medida del fondo en metros</label><input id="fondo" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="papeles_terreno">¿Tiene título de propiedad o constancia de posesión?</label><select id="papeles_terreno" required><option value="">Elige una opción</option><option>Título de propiedad</option><option>Constancia de posesión</option><option>Ninguno de los dos</option></select><fieldset><legend>Servicios cercanos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">Desagüe</label></fieldset><label for="ubicado">¿Está en esquina o frente a calle?</label><select id="ubicado" required><option value="">Elige una opción</option><option>En esquina</option><option>Frente a calle</option><option>En esquina y frente a calle</option><option>Ninguna de las dos</option></select></fieldset>
     <label for="description">Descripción</label>
     <textarea id="description" rows="6" maxlength="1000" required placeholder="Detalla qué incluye, baño propio o compartido, agua, luz, internet y medidas"></textarea>
     <label for="whatsapp">Número de WhatsApp (9 dígitos)</label>
@@ -352,14 +349,15 @@
     <p>Fotos obligatorias: que se vea todo el lugar, sin cortes ni borrosas.</p>
     <label for="video">Video obligatorio: recorre todo el lugar (máximo 50 MB)</label>
     <input id="video" type="file" accept="video/mp4,video/quicktime,video/webm" required>
-    <div class="reglas"><strong>Reglas de CuartoPe</strong><ul id="reglas"></ul></div>
-    <label class="casilla"><input id="acepto" type="checkbox" required>Acepto las reglas de CuartoPe</label>
+    <div class="reglas"><strong>Reglas para vendedores</strong><ul id="reglas"></ul></div>
+    <label class="casilla"><input id="acepto" type="checkbox" required>Acepto las reglas para vendedores de CuartoPe</label>
     <label id="legalC" style="display:flex;gap:10px;align-items:flex-start;text-align:left"><input id="legal" type="checkbox" required style="width:24px;height:24px;flex:none"><span>Acepto los <a href="#" data-legal="terminos-vendedor">Términos y Condiciones del Vendedor</a> y la <a href="#" data-legal="privacidad-vendedor">Política de Privacidad del Vendedor</a></span></label>
     <button id="enviar">Publicar cuarto</button>
+  </fieldset>
   </form>
 
   <section id="listo" hidden>
-    <h1>Tu anuncio fue enviado y está en revisión</h1>
+    <h1>Tu publicación fue enviada y está en revisión</h1>
     <p>Se verá en la página cuando sea aprobado.</p>
     <a class="boton" href="#">Volver al inicio</a>
   </section>
@@ -389,15 +387,15 @@ img.mini{width:90px;height:90px;object-fit:cover;border-radius:10px}
 <section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
 </template>
 <template id="t-terminos-cliente"><h1>Términos y Condiciones del Cliente</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
-<section><h2>Qué es CuartoPe</h2><p>Solo conecta a quien busca con quien publica. No somos dueños de los lugares ni parte del trato, y un anuncio aprobado no garantiza que sea verdadero.</p></section>
+<section><h2>Qué es CuartoPe</h2><p>Solo conecta a quien busca con quien publica. No somos dueños de los lugares ni parte del trato, y una publicación aprobada no garantiza que sea verdadera.</p></section>
 <section><h2>Antes de pagar</h2><p>Visita y verifica el lugar en persona, y comprueba quién es el dueño, antes de pagar cualquier adelanto.</p></section>
 <section><h2>Buen uso</h2><p>Debes tener 18 años o más, dar datos verdaderos, cuidar tu contraseña y tratar con respeto a los vendedores.</p></section>
 <section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a>.</p></section>
 </template>
 <template id="t-privacidad-vendedor"><h1>Política de Privacidad del Vendedor</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
-<section><h2>Qué datos guardamos</h2><p>Los de tu cuenta (nombre, correo y foto si la pones) y lo que publicas: WhatsApp, ubicación, precio, descripción, fotos y videos. También las vistas y toques a WhatsApp de tus anuncios.</p></section>
+<section><h2>Qué datos guardamos</h2><p>Los de tu cuenta (nombre, correo y foto si la pones) y lo que publicas: WhatsApp, ubicación, precio, descripción, fotos y videos. También las vistas y toques a WhatsApp de tus publicaciones.</p></section>
 <section><h2>Qué se muestra a todos</h2><p>Tu WhatsApp y tus publicaciones aprobadas, con sus fotos y video, se muestran a todos, incluso a quien no tiene cuenta. Los archivos pueden abrirse con su enlace directo antes de la aprobación: no subas documentos ni fotos privadas.</p></section>
-<section><h2>Para qué los usamos</h2><p>Para revisar y mostrar tus anuncios, para que te contacten y para que veas cuántas personas se interesaron.</p></section>
+<section><h2>Para qué los usamos</h2><p>Para revisar y mostrar tus publicaciones, para que te contacten y para que veas cuántas personas se interesaron.</p></section>
 <section><h2>No vendemos tus datos</h2><p>No vendemos los datos de nadie a terceros.</p></section>
 <section><h2>Dónde se guardan</h2><p>Usamos Supabase y Cloudflare, que pueden guardar o procesar datos fuera del Perú. Los conservamos mientras tengas tu cuenta o hasta que pidas borrarlos, salvo que la ley obligue a conservarlos.</p></section>
 <section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
@@ -406,15 +404,16 @@ img.mini{width:90px;height:90px;object-fit:cover;border-radius:10px}
 <section><h2>Publicación verdadera</h2><p>El precio, las medidas, las fotos, el video y la descripción deben ser reales. Eres responsable de lo que publicas.</p></section>
 <section><h2>El lugar debe ser tuyo</h2><p>Solo puedes publicar un lugar propio o que tengas permiso para ofrecer.</p></section>
 <section><h2>Video obligatorio</h2><p>Debes subir un video que muestre todo el cuarto, casa o terreno.</p></section>
-<section><h2>Estafas</h2><p>Están prohibidas las estafas y los adelantos falsos. Si estafas se borra tu cuenta y tus anuncios, y puedes ser denunciado.</p></section>
-<section><h2>Revisión</h2><p>CuartoPe puede rechazar, pausar o eliminar anuncios que no cumplan.</p></section>
+<section><h2>Estafas</h2><p>Están prohibidas las estafas y los adelantos falsos. Si estafas se borra tu cuenta y tus publicaciones, y puedes ser denunciado.</p></section>
+<section><h2>Revisión</h2><p>CuartoPe puede rechazar, pausar o eliminar publicaciones que no cumplan.</p></section>
 <section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a>.</p></section>
 </template>
 <footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div class="pieC">Clientes: <a href="#" data-legal="privacidad-cliente" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-cliente" style="color:#fff">Términos</a></div><div class="pieV" hidden>Vendedores: <a href="#" data-legal="privacidad-vendedor" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-vendedor" style="color:#fff">Términos</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Provincias y distritos del Perú. Primero busca ubigeo.json en la página; si no está, usa la copia pública.
-const FUENTES = ['ubigeo.json', 'https://cdn.jsdelivr.net/gh/rootscale/ubigeo-peru@master/ubigeo-peru.json'];
+const FUENTES = ['ubigeo.json', 'https://cdn.jsdelivr.net/gh/rootscale/ubigeo-peru@master/ubigeo-peru.json',
+  'https://cdn.jsdelivr.net/npm/ubigeo-peru@2.0.2/src/ubigeo-inei.json'];
 const clave = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const bonito = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase()) : t;
 
@@ -661,7 +660,7 @@ function tarjeta(c) {
     mas.addEventListener('toggle', () => { if (mas.open) registrar(c.id, 'vista'); }, { once: true });
     const boton = crear('a', 'btn whatsapp', 'Contactar por WhatsApp');
     boton.href = 'https://wa.me/51' + c.whatsapp + '?text=' +
-      encodeURIComponent('Hola, vi en CuartoPe tu anuncio: ' + c.title);
+      encodeURIComponent('Hola, vi en CuartoPe tu publicación: ' + c.title);
     boton.target = '_blank';
     boton.rel = 'noopener';
     boton.onclick = () => registrar(c.id, 'whatsapp');
@@ -687,7 +686,7 @@ function filtrar() {
       && (!b.prov || simple(c.city || '') === b.prov)
       && (!b.dist || simple(c.zone) === b.dist)
       && c.price <= b.maximo
-      && (b.tipo === 'terreno' ? simple(c.room_type) === b.tipo : simple(c.room_type).startsWith(b.tipo))))
+      && ['casa', 'terreno'].includes(simple(c.room_type)) && seccionDe(c) !== 'alquiler' || (b.tipo === 'terreno' ? simple(c.room_type) === b.tipo : simple(c.room_type).startsWith(b.tipo))))
     && (modo !== 'mios' || !pestana || seccionDe(c) === pestana));
   $('lista').replaceChildren(...hay.map(tarjeta));
   $('aviso').textContent = hay.length ? ''
@@ -721,7 +720,7 @@ async function cargar(nuevoModo) {
   cuartos = data.sort((a, b) => destacado(b) - destacado(a));
   filtrar();
 }
-// Buscador: provincia y distrito salen de los anuncios publicados
+// Buscador: provincia y distrito salen de las publicaciones
 const tipos = { alquiler: ['Cuarto', 'Minidepartamento', 'Casa'], venta_casa: ['Casa pequeña', 'Casa grande', 'Departamento'],
   terreno: ['Lote', 'Terreno', 'Terreno con casa'] };
 let quiere = 'alquiler', busqueda = null;
@@ -861,7 +860,7 @@ $('fotos').addEventListener('change', async e => {
 });
 
 $('room_type').addEventListener('change', () => {
-  if ($('room_type').value === 'Cuarto con baño propio') $('bath').value = 'si';
+  if ($('room_type').value === 'Cuarto con baño') $('bath').value = 'si';
 });
 
 $('form').addEventListener('submit', async e => {
@@ -870,6 +869,7 @@ $('form').addEventListener('submit', async e => {
   if (texto('title').length < 5) return decir('El título debe tener al menos 5 letras.');
   if (!texto('zone') || !texto('reference') || !texto('description'))
     return decir('Completa el distrito, la referencia y la descripción.');
+  if (!$('seccion').value) return decir('Elige qué vas a publicar.');
   if (!/^9\d{8}$/.test(texto('whatsapp')))
     return decir('El WhatsApp debe tener 9 dígitos y empezar con 9.');
   if (!fotos.length) return decir('Agrega al menos una foto.');
@@ -898,13 +898,13 @@ $('form').addEventListener('submit', async e => {
       city: texto('province'),
       zone: texto('zone'),
       reference: texto('reference'),
-      room_type: { alquiler: $('room_type').value, venta_casa: $('tipo_venta_casa').value, terreno: $('tipo_terreno').value }[$('seccion').value],
+      room_type: { alquiler: $('room_type').value, venta_casa: 'Casa', terreno: 'Terreno' }[$('seccion').value],
       detalles: detalles(),
       private_bath: !$('bath').disabled && $('bath').value === 'si',
       amoblado: !$('amoblado').disabled && $('amoblado').value === 'si',
       services: [...root.querySelectorAll('[data-sec]:not([hidden]) [name=servicio]:checked')].map(c => c.value),
       description: texto('description'),
-      rules: secciones[$('seccion').value][3].join('. ') + '.',
+      rules: secciones[$('seccion').value][2].join('. ') + '.',
       whatsapp: texto('whatsapp')
     }).select('id').single();
     if (nuevo.error) throw nuevo.error;
@@ -942,52 +942,60 @@ $('form').addEventListener('submit', async e => {
   }
 });
 
-const venta = ['Información verdadera, precio y medidas reales', 'Fotos reales de la propiedad', 'Ser el dueño o estar autorizado',
-  'Documentos en regla, sin mentir sobre el título', 'Prohibido pedir adelantos por WhatsApp o Yape', 'Número de WhatsApp real y responder a los interesados'];
 const secciones = {
-  alquiler: ['Publicar alquiler', 'Precio mensual en soles', 'Dirección o referencia de la zona', ['Pago puntual en la fecha acordada', 'No subarrendar',
-    'Cuidar el inmueble: los daños los paga el inquilino', 'Respeto, nada de bulla de noche', 'Visitas solo con permiso del dueño', 'Avisar la salida con 15 días de anticipación']],
-  venta_casa: ['Publicar casa', 'Precio de venta en soles', 'Dirección o referencia', venta],
-  terreno: ['Publicar terreno', 'Precio de venta en soles', 'Ubicación o referencia', venta]
+  alquiler: ['Publicar alquiler', 'Precio mensual en soles', ['Publicar datos y fotos reales', 'Precio claro, sin cobros escondidos', 'Tratar con respeto a los interesados',
+    'Responder por WhatsApp', 'No pedir adelantos sin mostrar el lugar', 'Avisar si ya se alquiló para retirar la publicación', 'Respetar el acuerdo con el inquilino']],
+  venta_casa: ['Publicar casa', 'Precio total en soles', ['Publicar datos y fotos reales', 'Decir la verdad sobre los papeles de la casa', 'Precio claro', 'Tratar con respeto',
+    'Permitir que el comprador visite la casa antes de pagar', 'No pedir adelantos sin mostrar la casa y sus documentos', 'Avisar si ya se vendió']],
+  terreno: ['Publicar terreno', 'Precio total en soles', ['Publicar datos y fotos reales del terreno', 'Dar medidas verdaderas', 'Decir la verdad sobre los papeles', 'Precio claro',
+    'Permitir que el comprador vaya a ver el terreno y sus linderos antes de pagar', 'No vender el mismo terreno a dos personas', 'Avisar si ya se vendió']]
 };
-function marcarSeccion() {
-  const elegida = $('seccion').value;
-  const [titulo, precio, lugar, reglas] = secciones[elegida];
+const rotulo = (id, texto) => root.querySelector('label[for=' + id + ']').textContent = texto;
+function marcarSeccion(elegida) {
+  $('seccion').value = elegida;
+  const [titulo, precio, reglas] = secciones[elegida];
   $('encabezado').textContent = titulo;
-  const rotulo = (id, t) => root.querySelector('label[for=' + id + ']').textContent = t;
+  $('campos').hidden = $('campos').disabled = false;
   rotulo('price', precio);
-  rotulo('reference', lugar);
-  rotulo('title', 'Título del anuncio');
+  rotulo('title', 'Título de tu publicación');
   rotulo('fotos', 'Fotos (hasta 6)');
+  root.querySelectorAll('[data-pub]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pub === elegida));
   root.querySelectorAll('[data-sec]').forEach(f => f.hidden = f.disabled = f.dataset.sec !== elegida);
   $('reglas').replaceChildren(...reglas.map(r => Object.assign(document.createElement('li'), { textContent: r })));
   $('acepto').checked = false;
   $('enviar').textContent = titulo;
 }
-// Los datos propios de cada tipo de anuncio
 function detalles() {
-  const docs = [...root.querySelectorAll('[data-sec]:not([hidden]) [name=doc]:checked')].map(c => c.value).join(', ') || 'No indicados';
-  if ($('seccion').value === 'venta_casa') return { 'Área (m2)': $('area_casa').value, 'Habitaciones': $('habitaciones').value,
-    'Baños': $('banos').value, 'Pisos': $('pisos').value, 'Cochera': $('cochera').value, 'Documentos': docs };
-  if ($('seccion').value === 'terreno') return { 'Área total (m2)': $('area_terreno').value, 'Frente (m)': $('frente').value,
-    'Fondo (m)': $('fondo').value, 'Acceso a pista': $('pista').value, 'Documentos': docs };
+  if ($('seccion').value === 'venta_casa') return { 'Área (m²)': $('area_casa').value, 'Cuartos': $('habitaciones').value,
+    'Baños': $('banos').value, 'Documentos': $('papeles_casa').value };
+  if ($('seccion').value === 'terreno') return { 'Área (m²)': $('area_terreno').value, 'Medidas (frente x fondo)': $('frente').value + ' x ' + $('fondo').value + ' m',
+    'Documentos': $('papeles_terreno').value, 'Ubicación en la cuadra': $('ubicado').value };
   return {};
 }
-const pedida = (param || '').replace('-', '_');
-if (secciones[pedida]) {
-  $('seccion').value = pedida;
-  $('seccion').hidden = true;
-  root.querySelector('label[for=seccion]').hidden = true;
+// Departamento, provincia y distrito en cadena
+async function listasDeLugar() {
+  const dep = $('department'), prov = $('province'), dist = $('zone');
+  const llenar = (lista, nombres, vacio) => lista.replaceChildren(new Option(nombres.length ? 'Elige una opción' : vacio, ''), ...[...nombres].sort().map(n => new Option(n, n)));
+  let arbol = null;
+  const provincias = () => (arbol && arbol[clave(dep.value)]) || {};
+  const alCambiarDep = () => { llenar(prov, Object.keys(provincias()), 'Elige primero el departamento'); llenar(dist, [], 'Elige primero la provincia'); };
+  dep.addEventListener('change', alCambiarDep);
+  prov.addEventListener('change', () => llenar(dist, provincias()[prov.value] || [], 'Elige primero la provincia'));
+  arbol = await cargarUbigeo();
+  if (arbol) return alCambiarDep();
+  // Si la lista no carga, se puede escribir para no bloquear la publicación
+  for (const lista of [prov, dist]) {
+    const campo = Object.assign(document.createElement('input'), { id: lista.id, required: true, maxLength: 60, placeholder: 'Escribe el nombre' });
+    lista.replaceWith(campo);
+  }
+  decir('No se cargaron las listas de provincias y distritos. Escribe los nombres o recarga la página.');
 }
-$('seccion').addEventListener('change', marcarSeccion);
-marcarSeccion();
+root.querySelectorAll('[data-pub]').forEach(b => b.addEventListener('click', () => marcarSeccion(b.dataset.pub)));
+const pedida = (param || '').replace('-', '_');
+if (secciones[pedida]) marcarSeccion(pedida);
 
-$('cerrar').addEventListener('click', async () => {
-  await db.auth.signOut();
-  location.hash = '';
-});
 
-conectarLugares($('department'), $('province'), $('zone'), false).catch(e => console.error('Lugares:', e));
+listasDeLugar().catch(e => console.error('Lugares:', e));
 empezar();
 
 }
@@ -1044,7 +1052,7 @@ async function verFavoritos() {
       ok(await db.from('favoritos').delete().eq('cuarto_id', f.cuarto_id)); await ir(); }) })));
 }
 
-// Solo el administrador: anuncios que esperan revisión
+// Solo el administrador: publicaciones que esperan revisión
 async function verRevision() {
   const { data } = ok(await db.from('cuartos').select('*, listing_photos(path)').eq('status', 'pendiente').order('created_at'));
   return data.map(c => {
@@ -1099,7 +1107,7 @@ function editar(c) {
   const form = crear('form', {}, crear('h3', { textContent: c.title }), crear('label', {}, 'Precio (S/)', precio),
     crear('label', {}, 'Descripción', texto), actuales, crear('label', {}, 'Agregar fotos (hasta 6 en total)', fotos),
     crear('label', {}, 'Cambiar video (máximo 50 MB)', video), crear('button', { textContent: 'Guardar cambios' }),
-    crear('p', { textContent: 'Al cambiar algo, el anuncio vuelve a revisión.' }));
+    crear('p', { textContent: 'Al cambiar algo, la publicación vuelve a revisión.' }));
   form.onsubmit = e => { e.preventDefault(); hacer(async () => {
     const quitar = [...actuales.querySelectorAll(':checked')].map(m => m.value);
     if (c.listing_photos.length - quitar.length + fotos.files.length > 6) return decir('Máximo 6 fotos.');
@@ -1118,7 +1126,7 @@ function editar(c) {
 async function ir() {
   const vista = param;
   const todas = { historial: ['Mi historial', verHistorial], favoritos: ['Mis favoritos', verFavoritos] };
-  if (admin) todas.admin = ['Revisar anuncios', verRevision];
+  if (admin) todas.admin = ['Revisar publicaciones', verRevision];
   if (vende) todas.panel = ['Mi panel de vendedor', verPanel];
   $('cont').replaceChildren();
   if (!todas[vista]) { $('titulo').textContent = 'Mi perfil'; decir(''); return verPerfil(); }
