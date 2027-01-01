@@ -336,9 +336,9 @@
     <select id="zone" required><option value="">Elige primero la provincia</option></select>
     <label for="reference">Dirección o referencia de la zona</label>
     <input id="reference" required maxlength="200" placeholder="Ejemplo: a 2 cuadras de la plaza">
-    <fieldset data-sec="alquiler"><label for="room_type">Tipo</label><select id="room_type" required><option value="">Elige una opción</option><option>Cuarto solo</option><option>Cuarto con baño</option><option>Departamento</option><option>Casa</option></select><label for="bath">Baño</label><select id="bath" required><option value="">Elige una opción</option><option value="si">Propio</option><option value="no">Compartido</option></select><label for="amoblado">¿Está amoblado?</label><select id="amoblado" required><option value="">Elige una opción</option><option value="si">Sí</option><option value="no">No</option></select><fieldset><legend>Servicios incluidos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="internet">Internet</label><label class="casilla"><input type="checkbox" name="servicio" value="cable">Cable</label></fieldset></fieldset>
-    <fieldset data-sec="venta_casa"><label for="area_casa">Área en m²</label><input id="area_casa" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="habitaciones">Número de cuartos</label><input id="habitaciones" type="number" inputmode="decimal" min="0" step="1" required><label for="banos">Número de baños</label><input id="banos" type="number" inputmode="decimal" min="0" step="1" required><label for="papeles_casa">¿Tiene título de propiedad o constancia de posesión?</label><select id="papeles_casa" required><option value="">Elige una opción</option><option>Título de propiedad</option><option>Constancia de posesión</option><option>Ninguno de los dos</option></select><fieldset><legend>Servicios</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">Desagüe</label></fieldset></fieldset>
-    <fieldset data-sec="terreno"><label for="area_terreno">Área en m²</label><input id="area_terreno" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="frente">Medida del frente en metros</label><input id="frente" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="fondo">Medida del fondo en metros</label><input id="fondo" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="papeles_terreno">¿Tiene título de propiedad o constancia de posesión?</label><select id="papeles_terreno" required><option value="">Elige una opción</option><option>Título de propiedad</option><option>Constancia de posesión</option><option>Ninguno de los dos</option></select><fieldset><legend>Servicios cercanos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">Desagüe</label></fieldset><label for="ubicado">¿Está en esquina o frente a calle?</label><select id="ubicado" required><option value="">Elige una opción</option><option>En esquina</option><option>Frente a calle</option><option>En esquina y frente a calle</option><option>Ninguna de las dos</option></select></fieldset>
+    <fieldset data-sec="alquiler"><label for="room_type">Tipo</label><select id="room_type" required><option value="">Elige una opción</option><option>Cuarto solo</option><option>Cuarto doble</option><option>Cuarto con baño</option><option>Departamento</option><option>Casa</option></select><label for="bath">Baño</label><select id="bath" required><option value="">Elige una opción</option><option value="si">Propio</option><option value="no">Compartido</option></select><label for="amoblado">¿Está amoblado?</label><select id="amoblado" required><option value="">Elige una opción</option><option value="si">Sí</option><option value="no">No</option></select><fieldset><legend>Servicios incluidos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="internet">Internet</label><label class="casilla"><input type="checkbox" name="servicio" value="cable">Cable</label></fieldset></fieldset>
+    <fieldset data-sec="venta_casa"><label for="tipo_venta_casa">Tipo</label><select id="tipo_venta_casa" required><option value="">Elige una opción</option><option>Casa</option><option>Departamento</option><option>Casa de departamentos</option></select><label for="area_casa">Área en m²</label><input id="area_casa" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="habitaciones">Número de cuartos</label><input id="habitaciones" type="number" inputmode="decimal" min="0" step="1" required><label for="banos">Número de baños</label><input id="banos" type="number" inputmode="decimal" min="0" step="1" required><label for="papeles_casa">¿Tiene título de propiedad o constancia de posesión?</label><select id="papeles_casa" required><option value="">Elige una opción</option><option>Título de propiedad</option><option>Constancia de posesión</option><option>Ninguno de los dos</option></select><fieldset><legend>Servicios</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">Desagüe</label></fieldset></fieldset>
+    <fieldset data-sec="terreno"><label for="tipo_terreno">Tipo</label><select id="tipo_terreno" required><option value="">Elige una opción</option><option>Terreno</option><option>Lote</option></select><label for="area_terreno">Área en m²</label><input id="area_terreno" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="frente">Medida del frente en metros</label><input id="frente" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="fondo">Medida del fondo en metros</label><input id="fondo" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="papeles_terreno">¿Tiene título de propiedad o constancia de posesión?</label><select id="papeles_terreno" required><option value="">Elige una opción</option><option>Título de propiedad</option><option>Constancia de posesión</option><option>Ninguno de los dos</option></select><fieldset><legend>Servicios cercanos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">Desagüe</label></fieldset><label for="ubicado">¿Está en esquina o frente a calle?</label><select id="ubicado" required><option value="">Elige una opción</option><option>En esquina</option><option>Frente a calle</option><option>En esquina y frente a calle</option><option>Ninguna de las dos</option></select></fieldset>
     <label for="description">Descripción</label>
     <textarea id="description" rows="6" maxlength="1000" required placeholder="Detalla qué incluye, baño propio o compartido, agua, luz, internet y medidas"></textarea>
     <label for="whatsapp">Número de WhatsApp (9 dígitos)</label>
@@ -621,6 +621,42 @@ $('salir').onclick = async () => {
 const registrar = (id, type) =>
   db.from('listing_events').insert({ listing_id: id, type }).then(() => {});
 
+function botonCerrado(c) {
+  const b = crear('button', 'btn', 'No disponible por ahora: ' + (seccionDe(c) === 'alquiler' ? 'ya se alquiló' : 'ya se vendió'));
+  b.type = 'button';
+  b.disabled = true;
+  b.style.cssText = 'background:#9aa0aa;border-color:#9aa0aa;color:#fff;cursor:not-allowed;margin-top:8px';
+  return b;
+}
+// Interruptor del vendedor para activar o pausar su WhatsApp
+function interruptorWsp(c) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('role', 'switch');
+  b.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;padding:10px 14px;border:1px solid #c5cad6;border-radius:12px;background:#fff;color:#14213d;font-weight:700;cursor:pointer';
+  const pintar = fallo => {
+    const activo = !c.whatsapp_off;
+    b.setAttribute('aria-checked', activo);
+    const texto = document.createElement('span');
+    texto.textContent = fallo ? 'No se pudo cambiar. Toca otra vez' : activo ? 'WhatsApp activado' : 'WhatsApp pausado';
+    const riel = document.createElement('span');
+    riel.style.cssText = 'flex:none;width:50px;height:28px;border-radius:20px;padding:3px;display:flex;justify-content:' + (activo ? 'flex-end;background:#0b6b3a' : 'flex-start;background:#9aa0aa');
+    const bola = document.createElement('span');
+    bola.style.cssText = 'width:22px;height:22px;border-radius:50%;background:#fff';
+    riel.append(bola);
+    b.replaceChildren(texto, riel);
+  };
+  b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await db.from('cuartos').update({ whatsapp_off: !c.whatsapp_off }).eq('id', c.id);
+    if (!error) c.whatsapp_off = !c.whatsapp_off;
+    pintar(!!error);
+    b.disabled = false;
+  };
+  pintar();
+  return b;
+}
+
 function tarjeta(c) {
   const caja = crear('article'), fotos = crear('div', 'fotos'), texto = crear('div', 'texto');
   c.listing_photos.sort((a, b) => a.created_at.localeCompare(b.created_at)).forEach((f, i) => {
@@ -655,7 +691,7 @@ function tarjeta(c) {
   texto.append(mas);
   if (modo === 'mios') {
     const estados = { pendiente: 'En revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
-    texto.append(crear('span', 'estado', c.paused ? 'Pausado' : estados[c.status]));
+    texto.append(crear('span', 'estado', c.paused ? 'Pausado' : estados[c.status]), interruptorWsp(c));
   } else {
     mas.addEventListener('toggle', () => { if (mas.open) registrar(c.id, 'vista'); }, { once: true });
     const boton = crear('a', 'btn whatsapp', 'Contactar por WhatsApp');
@@ -664,7 +700,7 @@ function tarjeta(c) {
     boton.target = '_blank';
     boton.rel = 'noopener';
     boton.onclick = () => registrar(c.id, 'whatsapp');
-    texto.append(boton);
+    texto.append(c.whatsapp_off ? botonCerrado(c) : boton);
     if (usuario) {
       const fav = crear('button', 'claro', '♡ Guardar en favoritos');
       fav.onclick = async () => {
@@ -686,7 +722,7 @@ function filtrar() {
       && (!b.prov || simple(c.city || '') === b.prov)
       && (!b.dist || simple(c.zone) === b.dist)
       && c.price <= b.maximo
-      && ['casa', 'terreno'].includes(simple(c.room_type)) && seccionDe(c) !== 'alquiler' || (b.tipo === 'terreno' ? simple(c.room_type) === b.tipo : simple(c.room_type).startsWith(b.tipo))))
+      && (!b.tipo || simple(c.room_type) === b.tipo)))
     && (modo !== 'mios' || !pestana || seccionDe(c) === pestana));
   $('lista').replaceChildren(...hay.map(tarjeta));
   $('aviso').textContent = hay.length ? ''
@@ -721,8 +757,8 @@ async function cargar(nuevoModo) {
   filtrar();
 }
 // Buscador: provincia y distrito salen de las publicaciones
-const tipos = { alquiler: ['Cuarto', 'Minidepartamento', 'Casa'], venta_casa: ['Casa pequeña', 'Casa grande', 'Departamento'],
-  terreno: ['Lote', 'Terreno', 'Terreno con casa'] };
+const tipos = { alquiler: ['Cuarto solo', 'Cuarto doble', 'Cuarto con baño', 'Departamento', 'Casa'],
+  venta_casa: ['Casa', 'Departamento', 'Casa de departamentos'], terreno: ['Terreno', 'Lote'] };
 let quiere = 'alquiler', busqueda = null;
 const lugar = id => simple($(id).value) === 'todo' ? '' : simple($(id).value);
 conectarLugares($('dep'), $('prov'), $('dist'), true).catch(e => console.error('Lugares:', e));
@@ -898,7 +934,7 @@ $('form').addEventListener('submit', async e => {
       city: texto('province'),
       zone: texto('zone'),
       reference: texto('reference'),
-      room_type: { alquiler: $('room_type').value, venta_casa: 'Casa', terreno: 'Terreno' }[$('seccion').value],
+      room_type: { alquiler: $('room_type').value, venta_casa: $('tipo_venta_casa').value, terreno: $('tipo_terreno').value }[$('seccion').value],
       detalles: detalles(),
       private_bath: !$('bath').disabled && $('bath').value === 'si',
       amoblado: !$('amoblado').disabled && $('amoblado').value === 'si',
@@ -944,11 +980,11 @@ $('form').addEventListener('submit', async e => {
 
 const secciones = {
   alquiler: ['Publicar alquiler', 'Precio mensual en soles', ['Publicar datos y fotos reales', 'Precio claro, sin cobros escondidos', 'Tratar con respeto a los interesados',
-    'Responder por WhatsApp', 'No pedir adelantos sin mostrar el lugar', 'Avisar si ya se alquiló para retirar la publicación', 'Respetar el acuerdo con el inquilino']],
-  venta_casa: ['Publicar casa', 'Precio total en soles', ['Publicar datos y fotos reales', 'Decir la verdad sobre los papeles de la casa', 'Precio claro', 'Tratar con respeto',
-    'Permitir que el comprador visite la casa antes de pagar', 'No pedir adelantos sin mostrar la casa y sus documentos', 'Avisar si ya se vendió']],
-  terreno: ['Publicar terreno', 'Precio total en soles', ['Publicar datos y fotos reales del terreno', 'Dar medidas verdaderas', 'Decir la verdad sobre los papeles', 'Precio claro',
-    'Permitir que el comprador vaya a ver el terreno y sus linderos antes de pagar', 'No vender el mismo terreno a dos personas', 'Avisar si ya se vendió']]
+    'Responder por WhatsApp', 'No pedir adelantos sin mostrar el lugar', 'Si ya se alquiló o se vendió, pausa el WhatsApp de tu publicación desde tu panel para que no te sigan escribiendo', 'Respetar el acuerdo con el inquilino']],
+  venta_casa: ['Publicar venta de casa', 'Precio total en soles', ['Publicar datos y fotos reales', 'Decir la verdad sobre los papeles de la casa', 'Precio claro', 'Tratar con respeto',
+    'Permitir que el comprador visite la casa antes de pagar', 'No pedir adelantos sin mostrar la casa y sus documentos', 'Si ya se alquiló o se vendió, pausa el WhatsApp de tu publicación desde tu panel para que no te sigan escribiendo']],
+  terreno: ['Publicar venta de terreno', 'Precio total en soles', ['Publicar datos y fotos reales del terreno', 'Dar medidas verdaderas', 'Decir la verdad sobre los papeles', 'Precio claro',
+    'Permitir que el comprador vaya a ver el terreno y sus linderos antes de pagar', 'No vender el mismo terreno a dos personas', 'Si ya se alquiló o se vendió, pausa el WhatsApp de tu publicación desde tu panel para que no te sigan escribiendo']]
 };
 const rotulo = (id, texto) => root.querySelector('label[for=' + id + ']').textContent = texto;
 function marcarSeccion(elegida) {
@@ -1047,7 +1083,7 @@ async function verHistorial() {
 async function verFavoritos() {
   const { data } = ok(await db.from('favoritos').select('cuarto_id, cuartos(*)'));
   return data.filter(f => f.cuartos).map(f => resumen(f.cuartos,
-    crear('a', { href: 'https://wa.me/51' + f.cuartos.whatsapp, textContent: 'Escribir por WhatsApp', target: '_blank', rel: 'noopener' }),
+    f.cuartos.whatsapp_off ? botonCerrado(f.cuartos) : crear('a', { href: 'https://wa.me/51' + f.cuartos.whatsapp, textContent: 'Escribir por WhatsApp', target: '_blank', rel: 'noopener' }),
     crear('button', { textContent: 'Quitar de favoritos', onclick: () => hacer(async () => {
       ok(await db.from('favoritos').delete().eq('cuarto_id', f.cuarto_id)); await ir(); }) })));
 }
@@ -1078,7 +1114,7 @@ async function verPanel() {
     const [vistas, wsp] = await Promise.all([cuenta('vista'), cuenta('whatsapp')]);
     const estado = c.paused ? 'Pausada' : { pendiente: 'En revisión', aprobado: 'Activa', rechazado: 'Rechazada' }[c.status];
     const caja = resumen(c, crear('p', { textContent: `${estado} · ${vistas} vistas · ${wsp} toques a WhatsApp` }));
-    caja.append(crear('div', { className: 'fila' },
+    caja.append(interruptorWsp(c), crear('div', { className: 'fila' },
       crear('button', { textContent: 'Editar', onclick: () => editar(c) }),
       crear('button', { textContent: c.paused ? 'Activar' : 'Pausar', onclick: () => hacer(async () => {
         ok(await db.from('cuartos').update({ paused: !c.paused }).eq('id', c.id)); await ir(); }) }),
