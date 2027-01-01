@@ -128,7 +128,6 @@
   .pestanas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
   .pestanas button{width:auto;padding:8px 14px;font-size:.95rem}
   .pestanas button[aria-pressed="true"]{background:var(--mar);color:#fff}
-  @media(min-width:700px){.secciones{grid-template-columns:repeat(3,1fr)}}
   .pestanas{justify-content:center;margin-top:0}
   .pestanas button{border-radius:999px;padding:9px 20px;background:#fff;color:var(--tinta);border:1px solid #b8bec9}
   .pestanas button[aria-pressed="true"]{background:#0b5d3b;border-color:#0b5d3b;color:#fff}
@@ -150,12 +149,12 @@
   /* Computadora: filas de 3 columnas iguales */
   @media(min-width:768px){
     form.filtros{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px;padding:22px 26px}
-    form.filtros>h3,form.filtros>#palabra{grid-column:1/-1}
-    form.filtros>h3:nth-of-type(3){grid-row:6;grid-column:1}
-    form.filtros>h3:nth-of-type(4){grid-row:6;grid-column:2}
-    form.filtros>#precio{grid-row:7;grid-column:1}
-    form.filtros>#tipoCuarto{grid-row:7;grid-column:2}
-    form.filtros>button.naranja{grid-row:7;grid-column:3;padding:12px}
+    form.filtros>h3,form.filtros>#palabra,form.filtros>#hoteles{grid-column:1/-1}
+    form.filtros>h3:nth-of-type(3){grid-row:7;grid-column:1}
+    form.filtros>h3:nth-of-type(4){grid-row:7;grid-column:2}
+    form.filtros>#precio{grid-row:8;grid-column:1}
+    form.filtros>#tipoCuarto{grid-row:8;grid-column:2}
+    form.filtros>button.naranja{grid-row:8;grid-column:3;padding:12px}
   }
   #subir{position:fixed;right:16px;bottom:16px;z-index:2;width:52px;height:52px;padding:0;border-radius:50%;font-size:1.6rem;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.3)}
   #fotoBarra{width:auto;padding:0;border:0;background:none}
@@ -168,6 +167,15 @@
   #menu .legales{margin-top:auto;flex:none;border-top:1px solid var(--linea);padding-top:4px}
   #menu .legales a{display:block;padding:5px 4px;color:var(--mar);text-decoration:underline;font-weight:600;font-size:.95rem}
   #menu #salir{margin-top:0}
+  #legalVer{width:min(800px,94vw);max-height:90vh;margin:auto;padding:20px;border:0;border-radius:18px;color:var(--tinta)}
+  #legalVer::backdrop{background:rgba(5,30,36,.6)}
+  #legalVer h1,#legalVer h2{color:var(--mar);margin-top:14px;font-size:1.2rem}
+  @media(min-width:700px){.secciones{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1000px){.secciones{grid-template-columns:repeat(4,1fr)}}
+  #reportar{width:min(440px,94vw);margin:auto;padding:20px;border:0;border-radius:18px}
+  #reportar textarea{width:100%;font:inherit;padding:12px;margin:10px 0;border-radius:12px;border:1px solid #9bb8bf}
+  #reportar button{margin-top:8px}
+  .chico{width:auto;margin:10px auto 0;padding:6px 14px;font-size:.9rem;background:#fff;color:#a32020;border-color:#a32020}
 </style>
 </head>
 <body>
@@ -254,7 +262,7 @@
     <form class="filtros" id="filtros">
       <input id="palabra" type="search" aria-label="Buscar por palabra" placeholder="Busca por palabra: cuarto Huacho, terreno…">
       <h3>1. ¿Qué buscas?</h3>
-      <button type="button" class="claro" data-busca="alquiler">Alquiler de cuartos</button><button type="button" class="claro" data-busca="venta_casa">Venta de casas</button><button type="button" class="claro" data-busca="terreno">Venta de terrenos</button>
+      <button type="button" class="claro" data-busca="alquiler">Alquiler de cuartos</button><button type="button" class="claro" data-busca="venta_casa">Venta de casas</button><button type="button" class="claro" data-busca="terreno">Venta de terrenos</button><button type="button" class="claro" id="hoteles" disabled style="opacity:.6;cursor:not-allowed">Hospedajes y hoteles - Próximamente</button>
       <h3>2. ¿De dónde eres?</h3>
       <label>Departamento<select id="dep"><option value="">Todo</option><option>Amazonas</option><option>Áncash</option><option>Apurímac</option><option>Arequipa</option><option>Ayacucho</option><option>Cajamarca</option><option>Callao</option><option>Cusco</option><option>Huancavelica</option><option>Huánuco</option><option>Ica</option><option>Junín</option><option>La Libertad</option><option>Lambayeque</option><option>Lima</option><option>Loreto</option><option>Madre de Dios</option><option>Moquegua</option><option>Pasco</option><option>Piura</option><option>Puno</option><option>San Martín</option><option>Tacna</option><option>Tumbes</option><option>Ucayali</option></select></label>
       <label>Provincia<input id="prov" placeholder="Todo (escribe para buscar)"></label>
@@ -270,6 +278,7 @@
       <div class="seccion"><img data-foto="alquiler" src="alquiler.jpg" alt="Alquiler"><h3>Alquiler</h3><p>Cuartos, departamentos y casas en alquiler</p><a class="btn naranja" href="#publicar/alquiler">Publicar alquiler</a></div>
       <div class="seccion"><img data-foto="venta-casa" src="venta-casa.jpg" alt="Casa en venta"><h3>Venta de casa</h3><p>Casas y departamentos en venta</p><a class="btn naranja" href="#publicar/venta-casa">Publicar casa</a></div>
       <div class="seccion"><img data-foto="terrenos" src="terrenos.jpg" alt="Terreno en venta"><h3>Venta de terrenos</h3><p>Terrenos y lotes</p><a class="btn naranja" href="#publicar/terreno">Publicar terreno</a></div>
+      <div class="seccion" aria-disabled="true" style="opacity:.65"><div style="height:140px;display:grid;place-items:center;font-size:3.5rem;background:#5b6785">🏨</div><h3>Hospedajes y hoteles</h3><p>Próximamente</p><button class="btn" type="button" disabled style="background:#9aa0aa;border-color:#9aa0aa;cursor:not-allowed">Próximamente</button></div>
       </div>
     </div>
     <p id="aviso" role="status"></p>
@@ -281,6 +290,7 @@
   <header class="barra"><a href="#" style="color:#fff;text-decoration:none">← Volver</a><span>Cuarto<span style="color:var(--sol)">Pe</span></span><span></span></header>
   <div id="host"></div>
 </div>
+<dialog id="reportar"><form id="formReporte"><h3>Reportar publicación</h3><p id="avisoReporte" role="status"></p><textarea id="motivo" rows="4" maxlength="500" placeholder="¿Cuál es el motivo?" required></textarea><button class="btn" id="enviarReporte">Enviar reporte</button><button class="btn claro" type="button" onclick="this.closest('dialog').close()">Cerrar</button></form></dialog>
 <dialog id="legalVer"><button type="button" id="cerrarLegal">← Volver</button><div id="legalTexto"></div></dialog>
 <template id="t-publicar"><style>
   *{box-sizing:border-box;margin:0}
@@ -373,31 +383,31 @@ button{background:#0b2a6b;color:#fff;font-weight:700;cursor:pointer}button.rojo{
 .fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 img.mini{width:90px;height:90px;object-fit:cover;border-radius:10px}
 #foto{width:110px;height:110px;border-radius:50%;background:#ff8a1f;display:grid;place-items:center;font-size:3rem;font-weight:800;object-fit:cover}
-  #legalVer{width:min(800px,94vw);max-height:90vh;margin:auto;padding:20px;border:0;border-radius:18px;color:var(--tinta)}
-  #legalVer::backdrop{background:rgba(5,30,36,.6)}
-  #legalVer h1,#legalVer h2{color:var(--mar);margin-top:14px;font-size:1.2rem}
+  @media(min-width:700px){.secciones{grid-template-columns:repeat(2,1fr)}}
 </style><h1 id="titulo" style="text-align:center;margin-top:16px"></h1><main id="cont"></main><p id="aviso" role="status" style="text-align:center"></p></template>
 <template id="t-privacidad-cliente"><h1>Política de Privacidad del Cliente</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
 <section><h2>Qué datos guardamos</h2><p>Tu nombre, correo, contraseña (protegida, no la podemos leer), tu WhatsApp y foto de perfil si los pones, tu historial de vistas y búsquedas y tus favoritos.</p></section>
 <section><h2>Para qué los usamos</h2><p>Para que entres a tu cuenta, mostrarte lo que buscas, guardar tus favoritos y contar las vistas y los toques a WhatsApp.</p></section>
 <section><h2>Tus datos son privados</h2><p>Otros usuarios no ven tu número, tu historial ni tus favoritos. El administrador puede acceder a ellos para atender y cuidar el servicio. Si tú le escribes a un vendedor por WhatsApp, él verá tu número.</p></section>
 <section><h2>No vendemos tus datos</h2><p>No vendemos los datos de nadie a terceros.</p></section>
+<section><h2>Avisos por correo</h2><p>Los avisos de publicaciones (con nombre y WhatsApp del vendedor) y los reportes se envían a nuestro correo mediante Web3Forms.</p></section>
 <section><h2>Dónde se guardan</h2><p>Usamos Supabase y Cloudflare, que pueden guardar o procesar datos fuera del Perú. Los conservamos mientras tengas tu cuenta o hasta que pidas borrarlos, salvo que la ley obligue a conservarlos.</p></section>
-<section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
+<section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:cuartospe77@gmail.com">cuartospe77@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
 </template>
 <template id="t-terminos-cliente"><h1>Términos y Condiciones del Cliente</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
 <section><h2>Qué es CuartoPe</h2><p>Solo conecta a quien busca con quien publica. No somos dueños de los lugares ni parte del trato, y una publicación aprobada no garantiza que sea verdadera.</p></section>
 <section><h2>Antes de pagar</h2><p>Visita y verifica el lugar en persona, y comprueba quién es el dueño, antes de pagar cualquier adelanto.</p></section>
 <section><h2>Buen uso</h2><p>Debes tener 18 años o más, dar datos verdaderos, cuidar tu contraseña y tratar con respeto a los vendedores.</p></section>
-<section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a>.</p></section>
+<section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:cuartospe77@gmail.com">cuartospe77@gmail.com</a>.</p></section>
 </template>
 <template id="t-privacidad-vendedor"><h1>Política de Privacidad del Vendedor</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
 <section><h2>Qué datos guardamos</h2><p>Los de tu cuenta (nombre, correo y foto si la pones) y lo que publicas: WhatsApp, ubicación, precio, descripción, fotos y videos. También las vistas y toques a WhatsApp de tus publicaciones.</p></section>
 <section><h2>Qué se muestra a todos</h2><p>Tu WhatsApp y tus publicaciones aprobadas, con sus fotos y video, se muestran a todos, incluso a quien no tiene cuenta. Los archivos pueden abrirse con su enlace directo antes de la aprobación: no subas documentos ni fotos privadas.</p></section>
 <section><h2>Para qué los usamos</h2><p>Para revisar y mostrar tus publicaciones, para que te contacten y para que veas cuántas personas se interesaron.</p></section>
 <section><h2>No vendemos tus datos</h2><p>No vendemos los datos de nadie a terceros.</p></section>
+<section><h2>Avisos por correo</h2><p>Los avisos de publicaciones (con nombre y WhatsApp del vendedor) y los reportes se envían a nuestro correo mediante Web3Forms.</p></section>
 <section><h2>Dónde se guardan</h2><p>Usamos Supabase y Cloudflare, que pueden guardar o procesar datos fuera del Perú. Los conservamos mientras tengas tu cuenta o hasta que pidas borrarlos, salvo que la ley obligue a conservarlos.</p></section>
-<section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
+<section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:cuartospe77@gmail.com">cuartospe77@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
 </template>
 <template id="t-terminos-vendedor"><h1>Términos y Condiciones del Vendedor</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
 <section><h2>Publicación verdadera</h2><p>El precio, las medidas, las fotos, el video y la descripción deben ser reales. Eres responsable de lo que publicas.</p></section>
@@ -405,9 +415,9 @@ img.mini{width:90px;height:90px;object-fit:cover;border-radius:10px}
 <section><h2>Video obligatorio</h2><p>Debes subir un video que muestre todo el cuarto, casa o terreno.</p></section>
 <section><h2>Estafas</h2><p>Están prohibidas las estafas y los adelantos falsos. Si estafas se borra tu cuenta y tus publicaciones, y puedes ser denunciado.</p></section>
 <section><h2>Revisión</h2><p>CuartoPe puede rechazar, pausar o eliminar publicaciones que no cumplan.</p></section>
-<section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a>.</p></section>
+<section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:cuartospe77@gmail.com">cuartospe77@gmail.com</a>.</p></section>
 </template>
-<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div class="pieC">Clientes: <a href="#" data-legal="privacidad-cliente" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-cliente" style="color:#fff">Términos</a></div><div class="pieV" hidden>Vendedores: <a href="#" data-legal="privacidad-vendedor" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-vendedor" style="color:#fff">Términos</a></div></footer>
+<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div class="pieC">Clientes: <a href="#" data-legal="privacidad-cliente" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-cliente" style="color:#fff">Términos</a></div><div class="pieV" hidden>Vendedores: <a href="#" data-legal="privacidad-vendedor" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-vendedor" style="color:#fff">Términos</a></div><div style="max-width:700px;margin:8px auto 0">CuartoPe no cobra ni pide depósitos. Trata directo con el dueño y verifica el inmueble antes de pagar.</div><div>Contacto: <a href="mailto:cuartospe77@gmail.com" style="color:#fff">cuartospe77@gmail.com</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Provincias y distritos del Perú. Primero busca ubigeo.json en la página; si no está, usa la copia pública.
@@ -658,6 +668,53 @@ function interruptorWsp(c) {
   return b;
 }
 
+// Avisos por correo con Web3Forms. La clave es pública: no es la contraseña del correo.
+const CLAVE_CORREO = '36d7df66-5757-472c-abf3-7d5a6834950d';
+async function avisarPorCorreo(asunto, datos) {
+  if (!CLAVE_CORREO) return false;
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: CLAVE_CORREO, from_name: 'CuartoPe', subject: asunto,
+        message: Object.entries(datos).map(([k, v]) => k + ': ' + v).join('\n') }) });
+    return r.ok && (await r.json()).success === true;
+  } catch (e) { console.error(e); return false; }
+}
+function botonesMios(c) {
+  const editar = crear('button', 'btn claro', 'Editar');
+  editar.type = 'button';
+  editar.style.marginTop = '8px';
+  editar.onclick = () => location.hash = 'panel/' + c.id;
+  const borrar = crear('button', 'btn', 'Eliminar');
+  borrar.type = 'button';
+  borrar.style.cssText = 'margin-top:8px;background:#a32020;border-color:#a32020';
+  borrar.onclick = async () => {
+    if (!confirm('¿Eliminar "' + c.title + '"? No se puede deshacer.')) return;
+    const { error } = await db.from('cuartos').delete().eq('id', c.id);
+    if (error) return alert('No se pudo eliminar. Revisa tu internet.');
+    const rutas = [...c.listing_photos.map(f => f.path), c.video_path].filter(Boolean);
+    if (rutas.length) await db.storage.from('cuartos').remove(rutas);
+    cargar('mios');
+  };
+  return [editar, borrar];
+}
+function abrirReporte(c) {
+  $('formReporte').reset();
+  $('avisoReporte').textContent = c.title;
+  $('formReporte').onsubmit = async e => {
+    e.preventDefault();
+    const motivo = $('motivo').value.trim();
+    if (motivo.length < 5) return $('avisoReporte').textContent = 'Escribe el motivo.';
+    $('enviarReporte').disabled = true;
+    const { error } = await db.from('reportes').insert({ cuarto_id: c.id, titulo: c.title, motivo });
+    const enviado = await avisarPorCorreo('Reporte en CuartoPe',
+      { publicacion: c.title, codigo: c.id, pagina: location.origin, motivo });
+    $('enviarReporte').disabled = false;
+    $('avisoReporte').textContent = !error || enviado ? 'Gracias. Recibimos tu reporte.' : 'No se pudo enviar. Escríbenos a cuartospe77@gmail.com';
+  };
+  $('reportar').showModal();
+}
+
 function tarjeta(c) {
   const caja = crear('article'), fotos = crear('div', 'fotos'), texto = crear('div', 'texto');
   c.listing_photos.sort((a, b) => a.created_at.localeCompare(b.created_at)).forEach((f, i) => {
@@ -692,7 +749,7 @@ function tarjeta(c) {
   texto.append(mas);
   if (modo === 'mios') {
     const estados = { pendiente: 'En revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
-    texto.append(crear('span', 'estado', c.paused ? 'Pausado' : estados[c.status]), interruptorWsp(c));
+    texto.append(crear('span', 'estado', c.paused ? 'Pausado' : estados[c.status]), interruptorWsp(c), ...botonesMios(c));
   } else {
     mas.addEventListener('toggle', () => { if (mas.open) registrar(c.id, 'vista'); }, { once: true });
     const boton = crear('a', 'btn whatsapp', 'Contactar por WhatsApp');
@@ -711,6 +768,12 @@ function tarjeta(c) {
       mas.addEventListener('toggle', () => db.from('historial').insert({ cuarto_id: c.id }).then(() => {}), { once: true });
       texto.append(fav);
     }
+  }
+  if (modo !== 'mios') {
+    const rep = crear('button', 'chico', '⚑ Reportar');
+    rep.type = 'button';
+    rep.onclick = () => abrirReporte(c);
+    texto.append(rep);
   }
   caja.append(fotos, video, texto);
   return caja;
@@ -969,6 +1032,11 @@ $('form').addEventListener('submit', async e => {
       const fila = await db.from('listing_photos').insert({ listing_id: id, path: ruta });
       if (fila.error) throw fila.error;
     }
+    const m = usuario.user_metadata;
+    avisarPorCorreo('Nueva publicación en CuartoPe', {
+      vendedor: [m.nombre, m.apellido].filter(Boolean).join(' ') || usuario.email, whatsapp: texto('whatsapp'),
+      tipo: { alquiler: 'Alquiler', venta_casa: 'Venta de casa', terreno: 'Venta de terreno' }[$('seccion').value], titulo: texto('title'), precio: 'S/ ' + $('price').value,
+      'ciudad/distrito': texto('province') + ' / ' + texto('zone'), fecha: new Date().toLocaleString('es-PE') });
     $('form').hidden = true;
     $('listo').hidden = false;
     setTimeout(() => location.hash = '', 2500); // vuelve a Mis publicaciones
@@ -1041,7 +1109,7 @@ listasDeLugar().catch(e => console.error('Lugares:', e));
 empezar();
 
 }
-function seccion_perfil(root, param) {
+function seccion_perfil(root, param, editarId) {
 
 
 const $ = id => root.getElementById(id);
@@ -1120,8 +1188,9 @@ async function verPanel() {
     const [vistas, wsp] = await Promise.all([cuenta('vista'), cuenta('whatsapp')]);
     const estado = c.paused ? 'Pausada' : { pendiente: 'En revisión', aprobado: 'Activa', rechazado: 'Rechazada' }[c.status];
     const caja = resumen(c, crear('p', { textContent: `${estado} · ${vistas} vistas · ${wsp} toques a WhatsApp` }));
+    caja.dataset.id = c.id;
     caja.append(interruptorWsp(c), crear('div', { className: 'fila' },
-      crear('button', { textContent: 'Editar', onclick: () => editar(c) }),
+      crear('button', { textContent: 'Editar', className: 'editar', onclick: () => editar(c) }),
       crear('button', { textContent: c.paused ? 'Activar' : 'Pausar', onclick: () => hacer(async () => {
         ok(await db.from('cuartos').update({ paused: !c.paused }).eq('id', c.id)); await ir(); }) }),
       crear('button', { textContent: 'Eliminar', className: 'rojo', onclick: e => {
@@ -1138,6 +1207,7 @@ async function verPanel() {
 }
 
 function editar(c) {
+  const nombreP = crear('input', { value: c.title, required: true, minLength: 5, maxLength: 100 });
   const precio = crear('input', { type: 'number', min: 1, step: '0.01', value: c.price, required: true });
   const texto = crear('textarea', { rows: 6, value: c.description, required: true, maxLength: 1000 });
   const fotos = crear('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true });
@@ -1146,14 +1216,14 @@ function editar(c) {
     const marca = crear('input', { type: 'checkbox', value: f.id });
     return crear('label', {}, crear('img', { className: 'mini', src: url(f.path), alt: 'Foto' }), marca, 'Quitar');
   }));
-  const form = crear('form', {}, crear('h3', { textContent: c.title }), crear('label', {}, 'Precio (S/)', precio),
+  const form = crear('form', {}, crear('h3', { textContent: c.title }), crear('label', {}, 'Título', nombreP), crear('label', {}, 'Precio (S/)', precio),
     crear('label', {}, 'Descripción', texto), actuales, crear('label', {}, 'Agregar fotos (hasta 6 en total)', fotos),
     crear('label', {}, 'Cambiar video (máximo 50 MB)', video), crear('button', { textContent: 'Guardar cambios' }),
     crear('p', { textContent: 'Al cambiar algo, la publicación vuelve a revisión.' }));
   form.onsubmit = e => { e.preventDefault(); hacer(async () => {
     const quitar = [...actuales.querySelectorAll(':checked')].map(m => m.value);
     if (c.listing_photos.length - quitar.length + fotos.files.length > 6) return decir('Máximo 6 fotos.');
-    const cambios = { price: Number(precio.value), description: texto.value.trim() };
+    const cambios = { title: nombreP.value.trim(), price: Number(precio.value), description: texto.value.trim() };
     if (video.files[0]) cambios.video_path = await subir(video.files[0], c.id);
     ok(await db.from('cuartos').update(cambios).eq('id', c.id));
     if (video.files[0] && c.video_path) await db.storage.from('cuartos').remove([c.video_path]);
@@ -1176,6 +1246,10 @@ async function ir() {
   await hacer(async () => {
     const cajas = await todas[vista][1]();
     $('cont').replaceChildren(...cajas);
+    if (editarId && param === 'panel') {
+      cajas.find(x => x.dataset.id === editarId)?.querySelector('.editar').click();
+      editarId = null;
+    }
     decir(cajas.length ? '' : 'Todavía no hay nada aquí.');
   });
 }
@@ -1221,7 +1295,7 @@ async function navegar() {
     root.append($('t-' + tipo).content.cloneNode(true));
     $('host').replaceChildren(caja);
     if (tipo === 'publicar') seccion_publicar(root, param);
-    else seccion_perfil(root, vista);
+    else seccion_perfil(root, vista, param);
     scrollTo(0, 0);
     return;
   }
