@@ -150,12 +150,12 @@
   /* Computadora: filas de 3 columnas iguales */
   @media(min-width:768px){
     form.filtros{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px;padding:22px 26px}
-    form.filtros>h3{grid-column:1/-1}
-    form.filtros>h3:nth-of-type(3){grid-row:5;grid-column:1}
-    form.filtros>h3:nth-of-type(4){grid-row:5;grid-column:2}
-    form.filtros>#precio{grid-row:6;grid-column:1}
-    form.filtros>#tipoCuarto{grid-row:6;grid-column:2}
-    form.filtros>button.naranja{grid-row:6;grid-column:3;padding:12px}
+    form.filtros>h3,form.filtros>#palabra{grid-column:1/-1}
+    form.filtros>h3:nth-of-type(3){grid-row:6;grid-column:1}
+    form.filtros>h3:nth-of-type(4){grid-row:6;grid-column:2}
+    form.filtros>#precio{grid-row:7;grid-column:1}
+    form.filtros>#tipoCuarto{grid-row:7;grid-column:2}
+    form.filtros>button.naranja{grid-row:7;grid-column:3;padding:12px}
   }
   #subir{position:fixed;right:16px;bottom:16px;z-index:2;width:52px;height:52px;padding:0;border-radius:50%;font-size:1.6rem;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.3)}
   #fotoBarra{width:auto;padding:0;border:0;background:none}
@@ -234,10 +234,10 @@
       <span id="fotoMenu"></span>
       <div><strong id="nombreMenu"></strong><div id="rolMenu"></div></div>
     </div>
+    <button class="opcion" id="opMios">Mis publicaciones</button>
     <button class="opcion" id="opVer">Ver cuartos</button>
     <button class="opcion" id="opBuscar">Buscar cuarto</button>
     <a class="btn opcion" id="opPublicar" href="#publicar">Publicar</a>
-    <button class="opcion" id="opMios">Mis publicaciones</button>
     <a class="btn opcion" id="opAdmin" href="#admin" hidden>Revisar publicaciones</a>
     <button class="opcion" id="opVista">Cambiar vista</button>
     <div class="legales"><a id="opPriv" href="#" data-legal="privacidad-cliente">Privacidad</a><a id="opTerm" href="#" data-legal="terminos-cliente">Términos</a></div>
@@ -252,6 +252,7 @@
 
   <main>
     <form class="filtros" id="filtros">
+      <input id="palabra" type="search" aria-label="Buscar por palabra" placeholder="Busca por palabra: cuarto Huacho, terreno…">
       <h3>1. ¿Qué buscas?</h3>
       <button type="button" class="claro" data-busca="alquiler">Alquiler de cuartos</button><button type="button" class="claro" data-busca="venta_casa">Venta de casas</button><button type="button" class="claro" data-busca="terreno">Venta de terrenos</button>
       <h3>2. ¿De dónde eres?</h3>
@@ -588,7 +589,9 @@ function entrar() {
   $('fotoMenu').replaceChildren(avatar());
   $('nombreMenu').textContent = [m.nombre, m.apellido].filter(Boolean).join(' ') || usuario.email;
   $('rolMenu').textContent = vende ? 'Vendedor' : 'Cliente';
-  $('opVer').hidden = $('opBuscar').hidden = vende;
+  $('opVer').textContent = vende ? 'Explorar como cliente' : 'Explorar';
+  $('opVer').hidden = false;
+  $('opBuscar').hidden = vende;
   $('opPublicar').hidden = $('opMios').hidden = !vende;
   $('opVista').hidden = $('opAdmin').hidden = !esDueno();
   $('opVista').textContent = 'Cambiar a vista de ' + (vende ? 'cliente' : 'vendedor');
@@ -713,9 +716,14 @@ function tarjeta(c) {
   return caja;
 }
 
+// Texto en el que busca la palabra
+const textoDe = c => simple([c.title, c.description, c.room_type, c.zone, c.city, c.department, c.reference,
+  { alquiler: 'alquiler', venta_casa: 'venta casa', terreno: 'venta terreno' }[seccionDe(c)]].join(' '));
+
 function filtrar() {
   const b = modo === 'ver' ? busqueda : null;
-  const hay = cuartos.filter(c => (!b || (seccionDe(c) === b.seccion
+  const hay = cuartos.filter(c => (!b || ((!b.seccion || seccionDe(c) === b.seccion)
+      && b.palabras.every(p => textoDe(c).includes(p))
       && (!b.dep || c.department === b.dep)
       && (!b.prov || simple(c.city || '') === b.prov)
       && (!b.dist || simple(c.zone) === b.dist)
@@ -724,7 +732,7 @@ function filtrar() {
     && (modo !== 'mios' || !pestana || seccionDe(c) === pestana));
   $('lista').replaceChildren(...hay.map(tarjeta));
   $('aviso').textContent = hay.length ? ''
-    : cuartos.length ? 'No encontramos resultados. Prueba con Todo o con otro precio.'
+    : cuartos.length || (b && b.seccion) ? 'No se encontraron publicaciones, prueba con otra zona'
     : modo === 'mios' ? (pestana ? 'No tienes publicaciones en esta sección.' : 'Aún no tienes publicaciones.')
     : 'Todavía no hay cuartos publicados.';
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === pestana));
@@ -751,31 +759,32 @@ async function cargar(nuevoModo) {
   }
   // Los destacados vigentes van primero
   const destacado = c => c.featured_until && new Date(c.featured_until) > new Date() ? 1 : 0;
+  if (modo === 'ver' && usuario) data.splice(0, data.length, ...data.filter(c => c.owner_id !== usuario.id));
   cuartos = data.sort((a, b) => destacado(b) - destacado(a));
   filtrar();
 }
 // Buscador: provincia y distrito salen de las publicaciones
 const tipos = { alquiler: ['Cuarto solo', 'Cuarto doble', 'Cuarto con baño', 'Departamento', 'Casa'],
   venta_casa: ['Casa', 'Departamento', 'Casa de departamentos'], terreno: ['Terreno', 'Lote'] };
-let quiere = 'alquiler', busqueda = null;
+let quiere = '', busqueda = null;
 const lugar = id => simple($(id).value) === 'todo' ? '' : simple($(id).value);
 conectarLugares($('dep'), $('prov'), $('dist'), true).catch(e => console.error('Lugares:', e));
 function elegir(seccion) {
   quiere = seccion;
   document.querySelectorAll('[data-busca]').forEach(x => x.setAttribute('aria-pressed', x.dataset.busca === seccion));
-  $('tipoCuarto').replaceChildren(new Option('Todo', ''), ...tipos[seccion].map(t => new Option(t, simple(t))));
+  $('tipoCuarto').replaceChildren(new Option('Todo', ''), ...(tipos[seccion] || []).map(t => new Option(t, simple(t))));
 }
-document.querySelectorAll('[data-busca]').forEach(x => x.onclick = () => elegir(x.dataset.busca));
+document.querySelectorAll('[data-busca]').forEach(x => x.onclick = () => elegir(x.dataset.busca === quiere ? '' : x.dataset.busca));
 $('filtros').onsubmit = e => {
   e.preventDefault();
-  busqueda = { seccion: quiere, dep: $('dep').value, prov: lugar('prov'), dist: lugar('dist'),
+  busqueda = { palabras: simple($('palabra').value).split(/\s+/).filter(Boolean), seccion: quiere, dep: $('dep').value, prov: lugar('prov'), dist: lugar('dist'),
     maximo: Number($('precio').value) || Infinity, tipo: $('tipoCuarto').value };
   filtrar();
-  if (usuario) db.from('historial').insert({ busqueda: [document.querySelector('[data-busca][aria-pressed="true"]').textContent,
+  if (usuario) db.from('historial').insert({ busqueda: [$('palabra').value.trim(), document.querySelector('[data-busca][aria-pressed="true"]')?.textContent,
     $('dep').value, $('prov').value, $('dist').value, $('precio').value && 'hasta S/ ' + $('precio').value].filter(Boolean).join(', ') }).then(() => {});
   $('lista').scrollIntoView({ behavior: 'smooth' });
 };
-elegir('alquiler');
+elegir('');
 
 // Cuartos aprobados, visibles sin iniciar sesión
 async function cargarPublico() {
