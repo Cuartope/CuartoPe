@@ -205,7 +205,7 @@
         </button>
       </div>
     </div>
-    <label id="legalC" style="display:flex;gap:10px;align-items:flex-start;text-align:left"><input id="legal" type="checkbox" required style="width:24px;height:24px;flex:none"><span>Acepto los <a href="terminos-cliente.html" target="_blank">Términos y Condiciones</a> y la <a href="privacidad-cliente.html" target="_blank">Política de Privacidad</a></span></label>
+    <label id="legalC" style="display:flex;gap:10px;align-items:flex-start;text-align:left"><input id="legal" type="checkbox" required style="width:24px;height:24px;flex:none"><span>Acepto los <a href="#" data-legal="terminos-cliente">Términos y Condiciones</a> y la <a href="#" data-legal="privacidad-cliente">Política de Privacidad</a></span></label>
     <button id="enviar"></button>
     <button id="volver" type="button" class="claro">Volver</button>
   </form>
@@ -227,7 +227,7 @@
   </header>
 
   <button id="subir" type="button" aria-label="Volver arriba" hidden>↑</button>
-  <div id="cuentaMenu" hidden><a href="perfil.html#perfil">Mi perfil</a><a href="perfil.html#historial">Mi historial</a><a href="perfil.html#favoritos">Mis favoritos</a><a class="solo" href="perfil.html#panel">Mi panel de vendedor</a><a class="solo" href="/publicar">Publicar</a><a href="#" id="salir2">Cerrar sesión</a></div>
+  <div id="cuentaMenu" hidden><a href="#perfil">Mi perfil</a><a href="#historial">Mi historial</a><a href="#favoritos">Mis favoritos</a><a class="solo" href="#panel">Mi panel de vendedor</a><a class="solo" href="#publicar/alquiler">Publicar</a><a href="#" id="salir2">Cerrar sesión</a></div>
   <div id="velo" hidden></div>
   <nav id="menu" aria-label="Menú" hidden>
     <div class="quien">
@@ -236,11 +236,11 @@
     </div>
     <button class="opcion" id="opVer">Ver cuartos</button>
     <button class="opcion" id="opBuscar">Buscar cuarto</button>
-    <a class="btn opcion" id="opPublicar" href="/publicar">Publicar</a>
+    <a class="btn opcion" id="opPublicar" href="#publicar/alquiler">Publicar</a>
     <button class="opcion" id="opMios">Mis publicaciones</button>
-    <a class="btn opcion" id="opAdmin" href="perfil.html#admin" hidden>Revisar anuncios</a>
+    <a class="btn opcion" id="opAdmin" href="#admin" hidden>Revisar anuncios</a>
     <button class="opcion" id="opVista">Cambiar vista</button>
-    <div class="legales"><a id="opPriv" href="privacidad-cliente.html">Privacidad</a><a id="opTerm" href="terminos-cliente.html">Términos</a></div>
+    <div class="legales"><a id="opPriv" href="#" data-legal="privacidad-cliente">Privacidad</a><a id="opTerm" href="#" data-legal="terminos-cliente">Términos</a></div>
     <button id="salir">Cerrar sesión</button>
   </nav>
 
@@ -266,9 +266,9 @@
     </form>
     <div id="mios" hidden>
       <div class="secciones">
-      <div class="seccion"><img data-foto="alquiler" src="alquiler.jpg" alt="Alquiler"><h3>Alquiler</h3><p>Cuartos, departamentos y casas en alquiler</p><a class="btn naranja" href="/publicar?seccion=alquiler">Publicar alquiler</a></div>
-      <div class="seccion"><img data-foto="venta-casa" src="venta-casa.jpg" alt="Casa en venta"><h3>Venta de casa</h3><p>Casas y departamentos en venta</p><a class="btn naranja" href="/publicar?seccion=venta-casa">Publicar casa</a></div>
-      <div class="seccion"><img data-foto="terrenos" src="terrenos.jpg" alt="Terreno en venta"><h3>Venta de terrenos</h3><p>Terrenos y lotes</p><a class="btn naranja" href="/publicar?seccion=terreno">Publicar terreno</a></div>
+      <div class="seccion"><img data-foto="alquiler" src="alquiler.jpg" alt="Alquiler"><h3>Alquiler</h3><p>Cuartos, departamentos y casas en alquiler</p><a class="btn naranja" href="#publicar/alquiler">Publicar alquiler</a></div>
+      <div class="seccion"><img data-foto="venta-casa" src="venta-casa.jpg" alt="Casa en venta"><h3>Venta de casa</h3><p>Casas y departamentos en venta</p><a class="btn naranja" href="#publicar/venta-casa">Publicar casa</a></div>
+      <div class="seccion"><img data-foto="terrenos" src="terrenos.jpg" alt="Terreno en venta"><h3>Venta de terrenos</h3><p>Terrenos y lotes</p><a class="btn naranja" href="#publicar/terreno">Publicar terreno</a></div>
       </div>
     </div>
     <p id="aviso" role="status"></p>
@@ -276,7 +276,141 @@
   </main>
 </div>
 
-<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div class="pieC">Clientes: <a href="privacidad-cliente.html" style="color:#fff">Privacidad</a> / <a href="terminos-cliente.html" style="color:#fff">Términos</a></div><div class="pieV">Vendedores: <a href="privacidad-vendedor.html" style="color:#fff">Privacidad</a> / <a href="terminos-vendedor.html" style="color:#fff">Términos</a></div></footer>
+<div id="seccion" hidden>
+  <header class="barra"><a href="#" style="color:#fff;text-decoration:none">← Volver</a><span>Cuarto<span style="color:var(--sol)">Pe</span></span><span></span></header>
+  <div id="host"></div>
+</div>
+<dialog id="legalVer"><button type="button" id="cerrarLegal">← Volver</button><div id="legalTexto"></div></dialog>
+<template id="t-publicar"><style>
+  *{box-sizing:border-box;margin:0}
+  :host{font-family:system-ui,sans-serif;background:#f3f8f9;color:#12343d;padding:24px}
+  main{max-width:420px;margin:0 auto}
+  a{color:#0f4c5c}
+  h1{margin:32px 0 16px}
+  label{display:block;margin:16px 0 6px;font-weight:600}
+  input,button{width:100%;font:inherit;padding:14px;border-radius:10px;border:1px solid #9bb8bf}
+  button{margin-top:14px;background:#0f4c5c;color:#fff;border-color:#0f4c5c;font-weight:700;cursor:pointer}
+  button.claro{background:#fff;color:#0f4c5c}
+  button:disabled{opacity:.6}
+  #aviso{margin-top:16px;line-height:1.5}
+  select,textarea{width:100%;font:inherit;padding:14px;border-radius:10px;border:1px solid #9bb8bf;background:#fff}
+  fieldset{margin-top:16px;border:0;padding:0}
+  legend{font-weight:600}
+  .casilla{display:flex;gap:12px;align-items:center;font-weight:400;margin:10px 0}
+  .casilla input{width:24px;height:24px}
+  #vista{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  #vista img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+  #vista button{margin-top:4px;padding:6px;font-size:.9rem}
+  .boton{display:block;text-align:center;margin-top:16px;padding:14px;border-radius:10px;background:#0f4c5c;color:#fff;font-weight:700;text-decoration:none}
+  [hidden]{display:none}
+  .atras{display:inline-block;padding:10px 0;font-weight:700;text-decoration:none}
+  .reglas{margin-top:20px;padding:14px;border-radius:10px;background:#e4eef0;line-height:1.5}
+  .reglas ul{padding-left:20px}
+</style><main>
+      <button id="cerrar" type="button" class="claro">Cerrar sesión</button>
+
+  <section id="soloVendedor" hidden>
+    <h1>Solo los vendedores pueden publicar</h1>
+    <p>Has iniciado sesión con una cuenta de cliente.</p>
+    <a class="boton" href="#">Volver al inicio</a>
+  </section>
+
+  <form id="form" hidden>
+    <h1 id="encabezado">Publica tu cuarto</h1>
+    <div role="note" style="margin-top:12px;padding:14px;border-radius:12px;background:#fff1de;border:2px solid #ff8a1f"><strong>⚠️ Advertencia</strong>
+      <p>Las fotos y el video son obligatorios y deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu anuncio quedará en revisión y puede ser aprobado o rechazado.</p></div>
+    <label for="seccion">Sección</label>
+    <select id="seccion"><option value="alquiler">Alquiler</option><option value="venta_casa">Venta de casa</option><option value="terreno">Venta de terrenos</option></select>
+    <label for="title">Título del cuarto</label>
+    <input id="title" required minlength="5" maxlength="100">
+    <label for="price">Precio mensual en soles</label>
+    <input id="price" type="number" inputmode="decimal" min="1" max="999999999" step="0.01" required>
+    <label for="department">Departamento</label><select id="department" required><option value="">Elige una opción</option><option>Amazonas</option><option>Áncash</option><option>Apurímac</option><option>Arequipa</option><option>Ayacucho</option><option>Cajamarca</option><option>Callao</option><option>Cusco</option><option>Huancavelica</option><option>Huánuco</option><option>Ica</option><option>Junín</option><option>La Libertad</option><option>Lambayeque</option><option>Lima</option><option>Loreto</option><option>Madre de Dios</option><option>Moquegua</option><option>Pasco</option><option>Piura</option><option>Puno</option><option>San Martín</option><option>Tacna</option><option>Tumbes</option><option>Ucayali</option></select>
+    <label for="province">Provincia</label><input id="province" required maxlength="60">
+    <label for="zone">Distrito</label>
+    <input id="zone" required maxlength="60">
+    <label for="reference">Dirección o referencia de la zona</label>
+    <input id="reference" required maxlength="200" placeholder="Ejemplo: a 2 cuadras de la plaza">
+    <fieldset data-sec="alquiler">
+    <label for="room_type">Tipo</label>
+    <select id="room_type" required><option value="">Elige una opción</option><option value="Cuarto solo">Cuarto solo</option><option value="Cuarto con baño propio">Cuarto con baño propio</option><option value="Minidepartamento">Minidepartamento</option></select>
+    <label for="bath">Baño</label>
+    <select id="bath" required><option value="">Elige una opción</option><option value="si">Propio</option><option value="no">Compartido</option></select>
+    <label for="amoblado">¿Está amoblado?</label>
+    <select id="amoblado" required><option value="">Elige una opción</option><option value="si">Sí</option><option value="no">No</option></select>
+    <fieldset><legend>Servicios incluidos</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">Agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">Luz</label><label class="casilla"><input type="checkbox" name="servicio" value="internet">Internet</label><label class="casilla"><input type="checkbox" name="servicio" value="cable">Cable</label></fieldset>
+    </fieldset>
+    <fieldset data-sec="venta_casa"><label for="tipo_venta_casa">Tipo</label><select id="tipo_venta_casa" required><option value="">Elige una opción</option><option>Casa pequeña</option><option>Casa grande</option><option>Departamento</option></select><label for="area_casa">Área en m2</label><input id="area_casa" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="habitaciones">Número de habitaciones</label><input id="habitaciones" type="number" inputmode="decimal" min="0" step="1" required><label for="banos">Número de baños</label><input id="banos" type="number" inputmode="decimal" min="0" step="1" required><label for="pisos">Número de pisos</label><input id="pisos" type="number" inputmode="decimal" min="0" step="1" required><label for="cochera">¿Tiene cochera?</label><select id="cochera" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
+    <fieldset data-sec="terreno"><label for="tipo_terreno">Tipo</label><select id="tipo_terreno" required><option value="">Elige una opción</option><option>Lote</option><option>Terreno</option><option>Terreno con casa</option></select><label for="area_terreno">Área total en m2</label><input id="area_terreno" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="frente">Frente en metros</label><input id="frente" type="number" inputmode="decimal" min="0.01" step="0.01" required><label for="fondo">Fondo en metros</label><input id="fondo" type="number" inputmode="decimal" min="0.01" step="0.01" required><fieldset><legend>Servicios que tiene</legend><label class="casilla"><input type="checkbox" name="servicio" value="agua">agua</label><label class="casilla"><input type="checkbox" name="servicio" value="luz">luz</label><label class="casilla"><input type="checkbox" name="servicio" value="desagüe">desagüe</label></fieldset><label for="pista">¿Tiene acceso a pista?</label><select id="pista" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select><fieldset><legend>Documentos</legend><label class="casilla"><input type="checkbox" name="doc" value="Título de propiedad">Título de propiedad</label><label class="casilla"><input type="checkbox" name="doc" value="Constancia de posesión">Constancia de posesión</label><label class="casilla"><input type="checkbox" name="doc" value="Otros">Otros</label></fieldset></fieldset>
+    <label for="description">Descripción</label>
+    <textarea id="description" rows="6" maxlength="1000" required placeholder="Detalla qué incluye, baño propio o compartido, agua, luz, internet y medidas"></textarea>
+    <label for="whatsapp">Número de WhatsApp (9 dígitos)</label>
+    <input id="whatsapp" type="tel" inputmode="numeric" required maxlength="9" placeholder="912345678">
+    <label for="fotos">Fotos del cuarto (hasta 6)</label>
+    <input id="fotos" type="file" accept="image/*" multiple>
+    <div id="vista"></div>
+    <p>Fotos obligatorias: que se vea todo el lugar, sin cortes ni borrosas.</p>
+    <label for="video">Video obligatorio: recorre todo el lugar (máximo 50 MB)</label>
+    <input id="video" type="file" accept="video/mp4,video/quicktime,video/webm" required>
+    <div class="reglas"><strong>Reglas de CuartoPe</strong><ul id="reglas"></ul></div>
+    <label class="casilla"><input id="acepto" type="checkbox" required>Acepto las reglas de CuartoPe</label>
+    <label id="legalC" style="display:flex;gap:10px;align-items:flex-start;text-align:left"><input id="legal" type="checkbox" required style="width:24px;height:24px;flex:none"><span>Acepto los <a href="#" data-legal="terminos-vendedor">Términos y Condiciones del Vendedor</a> y la <a href="#" data-legal="privacidad-vendedor">Política de Privacidad del Vendedor</a></span></label>
+    <button id="enviar">Publicar cuarto</button>
+  </form>
+
+  <section id="listo" hidden>
+    <h1>Tu anuncio fue enviado y está en revisión</h1>
+    <p>Se verá en la página cuando sea aprobado.</p>
+    <a class="boton" href="#">Volver al inicio</a>
+  </section>
+
+  <p id="aviso" role="status">Cargando…</p>
+</main></template>
+<template id="t-perfil"><style>
+*{box-sizing:border-box;margin:0}:host{font-family:system-ui,sans-serif;background:#f5f7fc;color:#14213d;line-height:1.5}
+header{background:#0b2a6b;color:#fff;padding:14px 20px}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:1100px;width:92%;margin:20px auto;display:grid;gap:14px}
+article,form{background:#fff;border-radius:16px;padding:16px;display:grid;gap:8px;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #9bb8bf;width:100%}
+button{background:#0b2a6b;color:#fff;font-weight:700;cursor:pointer}button.rojo{background:#a32020}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+img.mini{width:90px;height:90px;object-fit:cover;border-radius:10px}
+#foto{width:110px;height:110px;border-radius:50%;background:#ff8a1f;display:grid;place-items:center;font-size:3rem;font-weight:800;object-fit:cover}
+  #legalVer{width:min(800px,94vw);max-height:90vh;margin:auto;padding:20px;border:0;border-radius:18px;color:var(--tinta)}
+  #legalVer::backdrop{background:rgba(5,30,36,.6)}
+  #legalVer h1,#legalVer h2{color:var(--mar);margin-top:14px;font-size:1.2rem}
+</style><h1 id="titulo" style="text-align:center;margin-top:16px"></h1><main id="cont"></main><p id="aviso" role="status" style="text-align:center"></p></template>
+<template id="t-privacidad-cliente"><h1>Política de Privacidad del Cliente</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
+<section><h2>Qué datos guardamos</h2><p>Tu nombre, correo, contraseña (protegida, no la podemos leer), tu WhatsApp y foto de perfil si los pones, tu historial de vistas y búsquedas y tus favoritos.</p></section>
+<section><h2>Para qué los usamos</h2><p>Para que entres a tu cuenta, mostrarte lo que buscas, guardar tus favoritos y contar las vistas y los toques a WhatsApp.</p></section>
+<section><h2>Tus datos son privados</h2><p>Otros usuarios no ven tu número, tu historial ni tus favoritos. El administrador puede acceder a ellos para atender y cuidar el servicio. Si tú le escribes a un vendedor por WhatsApp, él verá tu número.</p></section>
+<section><h2>No vendemos tus datos</h2><p>No vendemos los datos de nadie a terceros.</p></section>
+<section><h2>Dónde se guardan</h2><p>Usamos Supabase y Cloudflare, que pueden guardar o procesar datos fuera del Perú. Los conservamos mientras tengas tu cuenta o hasta que pidas borrarlos, salvo que la ley obligue a conservarlos.</p></section>
+<section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
+</template>
+<template id="t-terminos-cliente"><h1>Términos y Condiciones del Cliente</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
+<section><h2>Qué es CuartoPe</h2><p>Solo conecta a quien busca con quien publica. No somos dueños de los lugares ni parte del trato, y un anuncio aprobado no garantiza que sea verdadero.</p></section>
+<section><h2>Antes de pagar</h2><p>Visita y verifica el lugar en persona, y comprueba quién es el dueño, antes de pagar cualquier adelanto.</p></section>
+<section><h2>Buen uso</h2><p>Debes tener 18 años o más, dar datos verdaderos, cuidar tu contraseña y tratar con respeto a los vendedores.</p></section>
+<section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a>.</p></section>
+</template>
+<template id="t-privacidad-vendedor"><h1>Política de Privacidad del Vendedor</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
+<section><h2>Qué datos guardamos</h2><p>Los de tu cuenta (nombre, correo y foto si la pones) y lo que publicas: WhatsApp, ubicación, precio, descripción, fotos y videos. También las vistas y toques a WhatsApp de tus anuncios.</p></section>
+<section><h2>Qué se muestra a todos</h2><p>Tu WhatsApp y tus publicaciones aprobadas, con sus fotos y video, se muestran a todos, incluso a quien no tiene cuenta. Los archivos pueden abrirse con su enlace directo antes de la aprobación: no subas documentos ni fotos privadas.</p></section>
+<section><h2>Para qué los usamos</h2><p>Para revisar y mostrar tus anuncios, para que te contacten y para que veas cuántas personas se interesaron.</p></section>
+<section><h2>No vendemos tus datos</h2><p>No vendemos los datos de nadie a terceros.</p></section>
+<section><h2>Dónde se guardan</h2><p>Usamos Supabase y Cloudflare, que pueden guardar o procesar datos fuera del Perú. Los conservamos mientras tengas tu cuenta o hasta que pidas borrarlos, salvo que la ley obligue a conservarlos.</p></section>
+<section><h2>Tus derechos</h2><p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú y su reglamento, puedes ver, corregir o borrar tus datos, u oponerte a su uso. Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras, escribiendo a <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a> desde el correo de tu cuenta. Si no te atendemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p></section>
+</template>
+<template id="t-terminos-vendedor"><h1>Términos y Condiciones del Vendedor</h1><p>Vigente desde el 29 de diciembre de 2026.</p>
+<section><h2>Publicación verdadera</h2><p>El precio, las medidas, las fotos, el video y la descripción deben ser reales. Eres responsable de lo que publicas.</p></section>
+<section><h2>El lugar debe ser tuyo</h2><p>Solo puedes publicar un lugar propio o que tengas permiso para ofrecer.</p></section>
+<section><h2>Video obligatorio</h2><p>Debes subir un video que muestre todo el cuarto, casa o terreno.</p></section>
+<section><h2>Estafas</h2><p>Están prohibidas las estafas y los adelantos falsos. Si estafas se borra tu cuenta y tus anuncios, y puedes ser denunciado.</p></section>
+<section><h2>Revisión</h2><p>CuartoPe puede rechazar, pausar o eliminar anuncios que no cumplan.</p></section>
+<section><h2>Contacto</h2><p>Consultas y reclamos: <a href="mailto:ds3637101@gmail.com">ds3637101@gmail.com</a>.</p></section>
+</template>
+<footer style="background:#0b2a6b;color:#fff;text-align:center;padding:18px;line-height:2"><div class="pieC">Clientes: <a href="#" data-legal="privacidad-cliente" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-cliente" style="color:#fff">Términos</a></div><div class="pieV" hidden>Vendedores: <a href="#" data-legal="privacidad-vendedor" style="color:#fff">Privacidad</a> / <a href="#" data-legal="terminos-vendedor" style="color:#fff">Términos</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Provincias y distritos del Perú. Primero busca ubigeo.json en la página; si no está, usa la copia pública.
@@ -311,7 +445,7 @@ async function cargarUbigeo() {
 async function conectarLugares(dep, prov, dist, conTodo, aviso) {
   let arbol = null;
   const lista = (campo, nombres) => {
-    let d = document.getElementById(campo.id + '-lista');
+    let d = campo.getRootNode().getElementById(campo.id + '-lista');
     if (!d) {
       d = document.createElement('datalist');
       d.id = campo.id + '-lista';
@@ -463,8 +597,8 @@ function entrar() {
   $('opVista').textContent = 'Cambiar a vista de ' + (vende ? 'cliente' : 'vendedor');
   document.querySelectorAll('#cuentaMenu .solo').forEach(a => a.hidden = !vende);
   // Privacidad, términos y pie según la cuenta
-  $('opPriv').href = 'privacidad-' + rol() + '.html';
-  $('opTerm').href = 'terminos-' + rol() + '.html';
+  $('opPriv').dataset.legal = 'privacidad-' + rol();
+  $('opTerm').dataset.legal = 'terminos-' + rol();
   document.querySelector('.pieC').hidden = vende;
   document.querySelector('.pieV').hidden = !vende;
   cargar(vende ? 'mios' : 'ver');
@@ -480,7 +614,7 @@ $('opVista').onclick = async () => {
 };
 $('salir').onclick = async () => {
   await db.auth.signOut();
-  location.href = 'index.html';
+  location.replace(location.pathname);
 };
 
 /* Cuartos */
@@ -654,6 +788,401 @@ db.auth.getSession().then(({ data }) => {
   usuario = data.session.user;
   entrar();
 });
+function seccion_publicar(root, param) {
+
+const $ = id => root.getElementById(id);
+const decir = texto => $('aviso').textContent = texto;
+
+let usuario, fotos = [];
+
+async function empezar() {
+  const { data, error } = await db.auth.getSession();
+  if (error) return decir('No se pudo revisar tu sesión. Recarga la página.');
+  if (!data.session) return location.hash = '';
+  usuario = data.session.user;
+  if (usuario.user_metadata.acepto_vendedor) {
+    $('legalC').style.display = 'none';
+    $('legal').disabled = true;
+  }
+  decir('');
+  $(usuario.user_metadata.tipo_cuenta === 'vendedor' ? 'form' : 'soloVendedor').hidden = false;
+}
+
+// Achica cada foto para que suba rápido y no pase el límite de tamaño
+async function achicar(archivo) {
+  const img = await createImageBitmap(archivo);
+  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.round(img.width * escala);
+  lienzo.height = Math.round(img.height * escala);
+  const dibujo = lienzo.getContext('2d');
+  dibujo.fillStyle = '#fff';
+  dibujo.fillRect(0, 0, lienzo.width, lienzo.height);
+  dibujo.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+  const foto = await new Promise(ok => lienzo.toBlob(ok, 'image/jpeg', 0.82));
+  if (!foto) throw new Error('foto');
+  return foto;
+}
+
+function verFotos() {
+  $('vista').replaceChildren(...fotos.map((foto, i) => {
+    const caja = document.createElement('div');
+    const img = document.createElement('img');
+    img.src = foto.url;
+    img.alt = 'Foto ' + (i + 1);
+    const quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'claro';
+    quitar.textContent = 'Quitar';
+    quitar.onclick = () => { fotos.splice(i, 1); verFotos(); };
+    caja.append(img, quitar);
+    return caja;
+  }));
+}
+
+$('fotos').addEventListener('change', async e => {
+  const elegidas = [...e.target.files];
+  e.target.value = '';
+  decir('Preparando fotos…');
+  $('enviar').disabled = true;
+  let aviso = '';
+  for (const archivo of elegidas) {
+    if (fotos.length >= 6) { aviso = 'Solo se permiten 6 fotos.'; break; }
+    try {
+      const datos = await achicar(archivo);
+      fotos.push({ datos, url: URL.createObjectURL(datos) });
+    } catch {
+      aviso = 'Una foto no se pudo abrir. Usa fotos JPG o PNG.';
+    }
+  }
+  verFotos();
+  decir(aviso);
+  $('enviar').disabled = false;
+});
+
+$('room_type').addEventListener('change', () => {
+  if ($('room_type').value === 'Cuarto con baño propio') $('bath').value = 'si';
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const texto = id => $(id).value.trim();
+  if (texto('title').length < 5) return decir('El título debe tener al menos 5 letras.');
+  if (!texto('zone') || !texto('reference') || !texto('description'))
+    return decir('Completa el distrito, la referencia y la descripción.');
+  if (!/^9\d{8}$/.test(texto('whatsapp')))
+    return decir('El WhatsApp debe tener 9 dígitos y empezar con 9.');
+  if (!fotos.length) return decir('Agrega al menos una foto.');
+  const video = $('video').files[0];
+  if (!video) return decir('El video es obligatorio.');
+  if (video.size > 50 * 1024 * 1024) return decir('El video pasa de 50 MB. Grábalo más corto o en menor calidad.');
+  if (!$('legal').disabled && !$('legal').checked) return decir('Para publicar debes aceptar los Términos y la Política de Privacidad.');
+  if (!$('acepto').checked) return decir('Para publicar debes aceptar las reglas de CuartoPe.');
+
+  $('enviar').disabled = true;
+  if (!$('legal').disabled) {
+    const r = await db.auth.updateUser({ data: { acepto_vendedor: new Date().toISOString() } });
+    if (r.error) { $('enviar').disabled = false; return decir('No se pudo guardar tu aceptación. Inténtalo otra vez.'); }
+  }
+  decir('Enviando tu cuarto. No cierres la página…');
+  const subidas = [];
+  let id;
+  try {
+    const nuevo = await db.from('cuartos').insert({
+      owner_id: usuario.id,
+      status: 'pendiente',
+      seccion: $('seccion').value,
+      title: texto('title'),
+      price: Number($('price').value),
+      department: $('department').value,
+      city: texto('province'),
+      zone: texto('zone'),
+      reference: texto('reference'),
+      room_type: { alquiler: $('room_type').value, venta_casa: $('tipo_venta_casa').value, terreno: $('tipo_terreno').value }[$('seccion').value],
+      detalles: detalles(),
+      private_bath: !$('bath').disabled && $('bath').value === 'si',
+      amoblado: !$('amoblado').disabled && $('amoblado').value === 'si',
+      services: [...root.querySelectorAll('[data-sec]:not([hidden]) [name=servicio]:checked')].map(c => c.value),
+      description: texto('description'),
+      rules: secciones[$('seccion').value][3].join('. ') + '.',
+      whatsapp: texto('whatsapp')
+    }).select('id').single();
+    if (nuevo.error) throw nuevo.error;
+    id = nuevo.data.id;
+    decir('Subiendo el video…');
+    const rutaVideo = usuario.id + '/' + id + '/video.' + video.name.split('.').pop().toLowerCase();
+    const v = await db.storage.from('cuartos').upload(rutaVideo, video, { contentType: video.type });
+    if (v.error) throw v.error;
+    subidas.push(rutaVideo);
+    const g = await db.from('cuartos').update({ video_path: rutaVideo }).eq('id', id);
+    if (g.error) throw g.error;
+
+    for (let i = 0; i < fotos.length; i++) {
+      decir('Subiendo foto ' + (i + 1) + ' de ' + fotos.length + '…');
+      const ruta = usuario.id + '/' + id + '/' + (i + 1) + '.jpg';
+      const subida = await db.storage.from('cuartos').upload(ruta, fotos[i].datos, { contentType: 'image/jpeg' });
+      if (subida.error) throw subida.error;
+      subidas.push(ruta);
+      const fila = await db.from('listing_photos').insert({ listing_id: id, path: ruta });
+      if (fila.error) throw fila.error;
+    }
+    $('form').hidden = true;
+    $('listo').hidden = false;
+    setTimeout(() => location.hash = '', 2500); // vuelve a Mis publicaciones
+    decir('');
+    scrollTo(0, 0);
+  } catch (error) {
+    console.error(error);
+    try {
+      if (subidas.length) await db.storage.from('cuartos').remove(subidas);
+      if (id) await db.from('cuartos').delete().eq('id', id);
+    } catch (otro) { console.error(otro); }
+    decir('No se pudo publicar tu cuarto. Revisa tu internet e inténtalo otra vez. Si sigue igual, cierra sesión y vuelve a entrar.');
+    $('enviar').disabled = false;
+  }
+});
+
+const venta = ['Información verdadera, precio y medidas reales', 'Fotos reales de la propiedad', 'Ser el dueño o estar autorizado',
+  'Documentos en regla, sin mentir sobre el título', 'Prohibido pedir adelantos por WhatsApp o Yape', 'Número de WhatsApp real y responder a los interesados'];
+const secciones = {
+  alquiler: ['Publicar alquiler', 'Precio mensual en soles', 'Dirección o referencia de la zona', ['Pago puntual en la fecha acordada', 'No subarrendar',
+    'Cuidar el inmueble: los daños los paga el inquilino', 'Respeto, nada de bulla de noche', 'Visitas solo con permiso del dueño', 'Avisar la salida con 15 días de anticipación']],
+  venta_casa: ['Publicar casa', 'Precio de venta en soles', 'Dirección o referencia', venta],
+  terreno: ['Publicar terreno', 'Precio de venta en soles', 'Ubicación o referencia', venta]
+};
+function marcarSeccion() {
+  const elegida = $('seccion').value;
+  const [titulo, precio, lugar, reglas] = secciones[elegida];
+  $('encabezado').textContent = titulo;
+  const rotulo = (id, t) => root.querySelector('label[for=' + id + ']').textContent = t;
+  rotulo('price', precio);
+  rotulo('reference', lugar);
+  rotulo('title', 'Título del anuncio');
+  rotulo('fotos', 'Fotos (hasta 6)');
+  root.querySelectorAll('[data-sec]').forEach(f => f.hidden = f.disabled = f.dataset.sec !== elegida);
+  $('reglas').replaceChildren(...reglas.map(r => Object.assign(document.createElement('li'), { textContent: r })));
+  $('acepto').checked = false;
+  $('enviar').textContent = titulo;
+}
+// Los datos propios de cada tipo de anuncio
+function detalles() {
+  const docs = [...root.querySelectorAll('[data-sec]:not([hidden]) [name=doc]:checked')].map(c => c.value).join(', ') || 'No indicados';
+  if ($('seccion').value === 'venta_casa') return { 'Área (m2)': $('area_casa').value, 'Habitaciones': $('habitaciones').value,
+    'Baños': $('banos').value, 'Pisos': $('pisos').value, 'Cochera': $('cochera').value, 'Documentos': docs };
+  if ($('seccion').value === 'terreno') return { 'Área total (m2)': $('area_terreno').value, 'Frente (m)': $('frente').value,
+    'Fondo (m)': $('fondo').value, 'Acceso a pista': $('pista').value, 'Documentos': docs };
+  return {};
+}
+const pedida = (param || '').replace('-', '_');
+if (secciones[pedida]) {
+  $('seccion').value = pedida;
+  $('seccion').hidden = true;
+  root.querySelector('label[for=seccion]').hidden = true;
+}
+$('seccion').addEventListener('change', marcarSeccion);
+marcarSeccion();
+
+$('cerrar').addEventListener('click', async () => {
+  await db.auth.signOut();
+  location.hash = '';
+});
+
+conectarLugares($('department'), $('province'), $('zone'), false).catch(e => console.error('Lugares:', e));
+empezar();
+
+}
+function seccion_perfil(root, param) {
+
+
+const $ = id => root.getElementById(id);
+const decir = t => $('aviso').textContent = t;
+const crear = (e, props = {}, ...hijos) => { const n = Object.assign(document.createElement(e), props); n.append(...hijos); return n; };
+const url = ruta => db.storage.from('cuartos').getPublicUrl(ruta).data.publicUrl;
+const ok = r => { if (r.error) throw r.error; return r; };
+// Ejecuta una acción y avisa si falla
+const hacer = async f => { try { decir('Un momento…'); await f(); } catch (e) { console.error(e); decir('No se pudo. Revisa tu internet y el tamaño del archivo (máximo 50 MB).'); } };
+let usuario, vende, admin;
+
+async function subir(archivo, carpeta) {
+  const ruta = usuario.id + '/' + carpeta + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + archivo.name.split('.').pop().toLowerCase();
+  ok(await db.storage.from('cuartos').upload(ruta, archivo, { contentType: archivo.type }));
+  return ruta;
+}
+
+function verPerfil() {
+  const m = usuario.user_metadata;
+  const foto = m.foto_url ? crear('img', { id: 'foto', src: m.foto_url, alt: 'Tu foto' })
+    : crear('div', { id: 'foto', textContent: (m.nombre || usuario.email)[0].toUpperCase() });
+  const nombre = crear('input', { value: m.nombre || '', required: true, maxLength: 60 });
+  const wsp = crear('input', { value: m.whatsapp || '', type: 'tel', pattern: '9[0-9]{8}', title: '9 dígitos, empieza con 9' });
+  const archivo = crear('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+  const form = crear('form', {}, foto, crear('label', {}, 'Foto (opcional)', archivo), crear('label', {}, 'Nombre', nombre),
+    crear('label', {}, 'WhatsApp (opcional)', wsp), crear('button', { textContent: 'Guardar' }));
+  form.onsubmit = e => { e.preventDefault(); hacer(async () => {
+    const data = { nombre: nombre.value.trim(), whatsapp: wsp.value.trim() };
+    if (archivo.files[0]) data.foto_url = url(await subir(archivo.files[0], 'perfil'));
+    usuario = ok(await db.auth.updateUser({ data })).data.user;
+    $('cont').replaceChildren(); verPerfil(); decir('Guardado.');
+  }); };
+  $('cont').replaceChildren(form);
+}
+
+const resumen = (c, ...mas) => crear('article', {}, crear('h3', { textContent: c.title }),
+  crear('p', { textContent: 'S/ ' + c.price + ' · ' + [c.zone, c.city, c.department].filter(Boolean).join(', ') }), ...mas);
+
+async function verHistorial() {
+  const { data } = ok(await db.from('historial').select('*, cuartos(*)').order('created_at', { ascending: false }).limit(50));
+  return data.map(h => h.cuartos ? resumen(h.cuartos, crear('small', { textContent: 'Visto el ' + new Date(h.created_at).toLocaleString('es-PE') }))
+    : crear('article', { textContent: 'Buscaste: ' + h.busqueda }));
+}
+
+async function verFavoritos() {
+  const { data } = ok(await db.from('favoritos').select('cuarto_id, cuartos(*)'));
+  return data.filter(f => f.cuartos).map(f => resumen(f.cuartos,
+    crear('a', { href: 'https://wa.me/51' + f.cuartos.whatsapp, textContent: 'Escribir por WhatsApp', target: '_blank', rel: 'noopener' }),
+    crear('button', { textContent: 'Quitar de favoritos', onclick: () => hacer(async () => {
+      ok(await db.from('favoritos').delete().eq('cuarto_id', f.cuarto_id)); await ir(); }) })));
+}
+
+// Solo el administrador: anuncios que esperan revisión
+async function verRevision() {
+  const { data } = ok(await db.from('cuartos').select('*, listing_photos(path)').eq('status', 'pendiente').order('created_at'));
+  return data.map(c => {
+    const decidir = status => hacer(async () => {
+      ok(await db.from('cuartos').update({ status }).eq('id', c.id)); await ir(); });
+    return resumen(c,
+      crear('p', { textContent: c.room_type + ' · WhatsApp ' + c.whatsapp + ' · ' + (c.reference || '') }),
+      crear('p', { textContent: c.description }),
+      ...Object.entries(c.detalles || {}).map(([k, v]) => crear('p', { textContent: k + ': ' + v })),
+      crear('div', { className: 'fila' }, ...c.listing_photos.map(x => crear('a', { href: url(x.path), target: '_blank' },
+        crear('img', { className: 'mini', src: url(x.path), alt: 'Foto' })))),
+      c.video_path ? crear('video', { src: url(c.video_path), controls: true, preload: 'metadata', style: 'width:100%;max-height:360px' })
+        : crear('strong', { textContent: 'Sin video' }),
+      crear('div', { className: 'fila' }, crear('button', { textContent: 'Aprobar', onclick: () => decidir('aprobado') }),
+        crear('button', { textContent: 'Rechazar', className: 'rojo', onclick: () => decidir('rechazado') })));
+  });
+}
+
+async function verPanel() {
+  const { data } = ok(await db.from('cuartos').select('*, listing_photos(id, path)').eq('owner_id', usuario.id).order('created_at', { ascending: false }));
+  return Promise.all(data.map(async c => {
+    const cuenta = async type => ok(await db.from('listing_events').select('id', { count: 'exact', head: true }).eq('listing_id', c.id).eq('type', type)).count;
+    const [vistas, wsp] = await Promise.all([cuenta('vista'), cuenta('whatsapp')]);
+    const estado = c.paused ? 'Pausada' : { pendiente: 'En revisión', aprobado: 'Activa', rechazado: 'Rechazada' }[c.status];
+    const caja = resumen(c, crear('p', { textContent: `${estado} · ${vistas} vistas · ${wsp} toques a WhatsApp` }));
+    caja.append(crear('div', { className: 'fila' },
+      crear('button', { textContent: 'Editar', onclick: () => editar(c) }),
+      crear('button', { textContent: c.paused ? 'Activar' : 'Pausar', onclick: () => hacer(async () => {
+        ok(await db.from('cuartos').update({ paused: !c.paused }).eq('id', c.id)); await ir(); }) }),
+      crear('button', { textContent: 'Eliminar', className: 'rojo', onclick: e => {
+        if (e.target.textContent === 'Eliminar') return e.target.textContent = '¿Seguro? Tocar otra vez';
+        hacer(async () => {
+          const rutas = [...c.listing_photos.map(f => f.path), c.video_path].filter(Boolean);
+          ok(await db.from('cuartos').delete().eq('id', c.id));
+          if (rutas.length) await db.storage.from('cuartos').remove(rutas);
+          await ir();
+        });
+      } })));
+    return caja;
+  }));
+}
+
+function editar(c) {
+  const precio = crear('input', { type: 'number', min: 1, step: '0.01', value: c.price, required: true });
+  const texto = crear('textarea', { rows: 6, value: c.description, required: true, maxLength: 1000 });
+  const fotos = crear('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true });
+  const video = crear('input', { type: 'file', accept: 'video/mp4,video/quicktime,video/webm' });
+  const actuales = crear('div', { className: 'fila' }, ...c.listing_photos.map(f => {
+    const marca = crear('input', { type: 'checkbox', value: f.id });
+    return crear('label', {}, crear('img', { className: 'mini', src: url(f.path), alt: 'Foto' }), marca, 'Quitar');
+  }));
+  const form = crear('form', {}, crear('h3', { textContent: c.title }), crear('label', {}, 'Precio (S/)', precio),
+    crear('label', {}, 'Descripción', texto), actuales, crear('label', {}, 'Agregar fotos (hasta 6 en total)', fotos),
+    crear('label', {}, 'Cambiar video (máximo 50 MB)', video), crear('button', { textContent: 'Guardar cambios' }),
+    crear('p', { textContent: 'Al cambiar algo, el anuncio vuelve a revisión.' }));
+  form.onsubmit = e => { e.preventDefault(); hacer(async () => {
+    const quitar = [...actuales.querySelectorAll(':checked')].map(m => m.value);
+    if (c.listing_photos.length - quitar.length + fotos.files.length > 6) return decir('Máximo 6 fotos.');
+    const cambios = { price: Number(precio.value), description: texto.value.trim() };
+    if (video.files[0]) cambios.video_path = await subir(video.files[0], c.id);
+    ok(await db.from('cuartos').update(cambios).eq('id', c.id));
+    if (video.files[0] && c.video_path) await db.storage.from('cuartos').remove([c.video_path]);
+    for (const f of fotos.files) ok(await db.from('listing_photos').insert({ listing_id: c.id, path: await subir(f, c.id) }));
+    for (const id of quitar) ok(await db.from('listing_photos').delete().eq('id', id));
+    await ir(); decir('Cambios guardados.');
+  }); };
+  $('cont').replaceChildren(form);
+  scrollTo(0, 0);
+}
+
+async function ir() {
+  const vista = param;
+  const todas = { historial: ['Mi historial', verHistorial], favoritos: ['Mis favoritos', verFavoritos] };
+  if (admin) todas.admin = ['Revisar anuncios', verRevision];
+  if (vende) todas.panel = ['Mi panel de vendedor', verPanel];
+  $('cont').replaceChildren();
+  if (!todas[vista]) { $('titulo').textContent = 'Mi perfil'; decir(''); return verPerfil(); }
+  $('titulo').textContent = todas[vista][0];
+  await hacer(async () => {
+    const cajas = await todas[vista][1]();
+    $('cont').replaceChildren(...cajas);
+    decir(cajas.length ? '' : 'Todavía no hay nada aquí.');
+  });
+}
+
+db.auth.getSession().then(async ({ data }) => {
+  if (!data.session) return location.hash = '';
+  usuario = data.session.user;
+  vende = usuario.user_metadata.tipo_cuenta === 'vendedor';
+  admin = (await db.rpc('is_admin')).data === true;
+  ir();
+});
+
+}
+
+// Privacidad y términos: se abren encima, sin perder lo que estabas escribiendo
+addEventListener('click', e => {
+  const enlace = e.composedPath().find(n => n.dataset && n.dataset.legal);
+  if (!enlace) return;
+  e.preventDefault();
+  menu(false);
+  $('legalTexto').replaceChildren($('t-' + enlace.dataset.legal).content.cloneNode(true));
+  $('legalVer').showModal();
+});
+$('cerrarLegal').onclick = () => $('legalVer').close();
+
+// Secciones dentro de la misma página
+let enSeccion = false;
+async function navegar() {
+  const [vista, param] = location.hash.slice(1).split('/');
+  const conocida = ['publicar', 'perfil', 'historial', 'favoritos', 'panel', 'admin'].includes(vista);
+  if (!conocida && !enSeccion) return;
+  const { data } = await db.auth.getSession();
+  menu(false);
+  $('cuentaMenu').hidden = true;
+  if (conocida && data.session) {
+    usuario = data.session.user;
+    enSeccion = true;
+    $('cuenta').hidden = $('app').hidden = true;
+    $('seccion').hidden = false;
+    const caja = document.createElement('div');
+    const root = caja.attachShadow({ mode: 'open' });
+    const tipo = vista === 'publicar' ? 'publicar' : 'perfil';
+    root.append($('t-' + tipo).content.cloneNode(true));
+    $('host').replaceChildren(caja);
+    if (tipo === 'publicar') seccion_publicar(root, param);
+    else seccion_perfil(root, vista);
+    scrollTo(0, 0);
+    return;
+  }
+  enSeccion = false;
+  $('seccion').hidden = true;
+  $('host').replaceChildren();
+  if (data.session) { usuario = data.session.user; entrar(); }
+  else mostrar('inicio');
+}
+addEventListener('hashchange', navegar);
+db.auth.getSession().then(() => setTimeout(navegar, 0));
 </script>
 </body>
 </html>
