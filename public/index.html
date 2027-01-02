@@ -235,7 +235,7 @@
   </header>
 
   <button id="subir" type="button" aria-label="Volver arriba" hidden>↑</button>
-  <div id="cuentaMenu" hidden><a href="#perfil">Mi perfil</a><a href="#historial">Mi historial</a><a href="#favoritos">Mis favoritos</a><a class="solo" href="#panel">Mi panel de vendedor</a><a class="solo" href="#publicar">Publicar</a><a href="#" id="salir2">Cerrar sesión</a></div>
+  <div id="cuentaMenu" hidden><a href="#perfil">Mi perfil</a><a href="#historial">Mi historial</a><a href="#favoritos">Mis favoritos</a><a class="solo" href="#panel">Mi panel de vendedor</a><a class="solo" href="#publicar">Publicar</a><a href="#admin" id="adminFoto" hidden>Panel Admin</a><a href="#" id="salir2">Cerrar sesión</a></div>
   <div id="velo" hidden></div>
   <nav id="menu" aria-label="Menú" hidden>
     <div class="quien">
@@ -246,7 +246,7 @@
     <button class="opcion" id="opVer">Ver cuartos</button>
     <button class="opcion" id="opBuscar">Buscar cuarto</button>
     <a class="btn opcion" id="opPublicar" href="#publicar">Publicar</a>
-    <a class="btn opcion" id="opAdmin" href="#admin" hidden>Revisar publicaciones</a>
+    <a class="btn opcion" id="opAdmin" href="#admin" hidden>Panel Admin</a>
     <button class="opcion" id="opVista">Cambiar vista</button>
     <div class="legales"><a id="opPriv" href="#" data-legal="privacidad-cliente">Privacidad</a><a id="opTerm" href="#" data-legal="terminos-cliente">Términos</a></div>
     <button id="salir">Cerrar sesión</button>
@@ -254,6 +254,7 @@
 
   <div class="banner">
     <h2 id="encabezado"></h2>
+    <a class="btn naranja" id="btnAdmin" href="#admin" style="max-width:320px;margin:0 auto 12px" hidden>Panel Admin</a>
     <p>Alquiler y venta en todo el <b>Perú</b></p>
     <div class="pestanas" id="pestanas" hidden><button data-tab="" class="claro">Todos</button><button data-tab="alquiler" class="claro">Alquiler</button><button data-tab="venta_casa" class="claro">Venta de casa</button><button data-tab="terreno" class="claro">Terrenos</button></div>
   </div>
@@ -592,6 +593,17 @@ $('abrir').onclick = () => menu(true);
 $('velo').onclick = () => menu(false);
 addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 
+// El Panel Admin solo se muestra si la base de datos confirma que eres administrador
+async function verAdmin() {
+  const botones = ['opAdmin', 'adminFoto', 'btnAdmin'];
+  botones.forEach(id => $(id).hidden = true);
+  const { data } = await db.rpc('is_admin');
+  if (data !== true) return;
+  botones.forEach(id => $(id).hidden = false);
+  const { count } = await db.from('cuartos').select('id', { count: 'exact', head: true }).eq('status', 'pendiente');
+  $('btnAdmin').textContent = 'Panel Admin' + (count ? ' (' + count + ' en revisión)' : '');
+}
+
 function entrar() {
   const m = usuario.user_metadata, vende = rol() === 'vendedor';
   $('cuenta').hidden = true;
@@ -604,7 +616,8 @@ function entrar() {
   $('opVer').hidden = false;
   $('opBuscar').hidden = vende;
   $('opPublicar').hidden = $('opMios').hidden = !vende;
-  $('opVista').hidden = $('opAdmin').hidden = !esDueno();
+  $('opVista').hidden = !esDueno();
+  verAdmin();
   $('opVista').textContent = 'Cambiar a vista de ' + (vende ? 'cliente' : 'vendedor');
   document.querySelectorAll('#cuentaMenu .solo').forEach(a => a.hidden = !vende);
   // Privacidad, términos y pie según la cuenta
@@ -1200,7 +1213,11 @@ async function verRevision() {
   const buscar = crear('input', { type: 'search', placeholder: 'Buscar por ID de vendedor: CP-0001' });
   const cajas = data.map(c => {
     const decidir = status => hacer(async () => {
-      ok(await db.from('cuartos').update({ status }).eq('id', c.id)); await ir(); });
+      const r = await db.from('cuartos').update({ status }).eq('id', c.id).select('id');
+      if (r.error || !r.data.length)
+        return decir('No se pudo cambiar: ' + (r.error ? detalleError(r.error) : 'Supabase no dio permiso de administrador.'));
+      await ir();
+      decir(status === 'aprobado' ? 'Publicación aprobada.' : 'Publicación rechazada.'); });
     const caja = resumen(c,
       crear('strong', { textContent: 'ID de vendedor: ' + (c.vendedor_codigo || 'sin ID') }),
       crear('p', { textContent: c.room_type + ' · WhatsApp ' + c.whatsapp + ' · ' + (c.reference || '') }),
@@ -1276,7 +1293,7 @@ function editar(c) {
 async function ir() {
   const vista = param;
   const todas = { historial: ['Mi historial', verHistorial], favoritos: ['Mis favoritos', verFavoritos] };
-  if (admin) todas.admin = ['Revisar publicaciones', verRevision];
+  if (admin) todas.admin = ['Panel Admin', verRevision];
   if (vende) todas.panel = ['Mi panel de vendedor', verPanel];
   $('cont').replaceChildren();
   if (!todas[vista]) { $('titulo').textContent = 'Mi perfil'; decir(''); return verPerfil(); }
