@@ -716,6 +716,10 @@ function abrirReporte(c) {
   $('reportar').showModal();
 }
 
+// Muestra el error tal como lo devuelve Supabase
+const detalleError = e => [e && e.message || String(e), e && (e.code || e.statusCode) && 'código ' + (e.code || e.statusCode),
+  e && e.details, e && e.hint].filter(Boolean).join(' | ');
+
 function tarjeta(c) {
   const caja = crear('article'), fotos = crear('div', 'fotos'), texto = crear('div', 'texto');
   c.listing_photos.sort((a, b) => a.created_at.localeCompare(b.created_at)).forEach((f, i) => {
@@ -998,11 +1002,11 @@ $('form').addEventListener('submit', async e => {
   $('enviar').disabled = true;
   if (!$('legal').disabled) {
     const r = await db.auth.updateUser({ data: { acepto_vendedor: new Date().toISOString() } });
-    if (r.error) { $('enviar').disabled = false; return decir('No se pudo guardar tu aceptación. Inténtalo otra vez.'); }
+    if (r.error) { $('enviar').disabled = false; return decir('Error al guardar tu aceptación: ' + detalleError(r.error)); }
   }
   decir('Enviando tu cuarto. No cierres la página…');
   const subidas = [];
-  let id;
+  let id, paso = 'guardar la publicación';
   try {
     const nuevo = await db.from('cuartos').insert({
       owner_id: usuario.id,
@@ -1043,11 +1047,13 @@ $('form').addEventListener('submit', async e => {
     }
 
     for (let i = 0; i < fotos.length; i++) {
+      paso = 'subir la foto ' + (i + 1);
       decir('Subiendo foto ' + (i + 1) + ' de ' + fotos.length + '…');
       const ruta = usuario.id + '/' + id + '/' + (i + 1) + '.jpg';
       const subida = await db.storage.from('cuartos').upload(ruta, fotos[i].datos, { contentType: 'image/jpeg' });
       if (subida.error) throw subida.error;
       subidas.push(ruta);
+      paso = 'registrar la foto ' + (i + 1);
       const fila = await db.from('listing_photos').insert({ listing_id: id, path: ruta });
       if (fila.error) throw fila.error;
     }
@@ -1069,7 +1075,7 @@ $('form').addEventListener('submit', async e => {
       if (subidas.length) await db.storage.from('cuartos').remove(subidas);
       if (id) await db.from('cuartos').delete().eq('id', id);
     } catch (otro) { console.error(otro); }
-    decir('No se pudo publicar tu cuarto. Revisa tu internet e inténtalo otra vez. Si sigue igual, cierra sesión y vuelve a entrar.');
+    decir('Error al ' + paso + ': ' + detalleError(error));
     $('enviar').disabled = false;
   }
 });
