@@ -331,6 +331,7 @@
 
   <form id="form" hidden>
     <h1 id="encabezado">Publica tu cuarto</h1>
+    <p style="margin-top:12px;padding:12px;border-radius:12px;background:#0b2a6b;color:#fff;font-size:1.2rem;text-align:center">Tu ID de vendedor: <strong id="miCodigo">…</strong></p>
     <div role="note" style="margin-top:12px;padding:14px;border-radius:12px;background:#fff1de;border:2px solid #ff8a1f"><strong>⚠️ Advertencia</strong>
       <p>Las fotos son obligatorias y el video es opcional (recomendado); deben verse claros y completos. Describe bien tu propiedad y no publiques datos falsos. Tu publicación quedará en revisión y puede ser aprobada o rechazada.</p></div>
     <input type="hidden" id="seccion">
@@ -1021,7 +1022,7 @@ $('form').addEventListener('submit', async e => {
       description: texto('description'),
       rules: secciones[$('seccion').value][2].join('. ') + '.',
       whatsapp: texto('whatsapp')
-    }).select('id').single();
+    }).select('*').single();
     if (nuevo.error) throw nuevo.error;
     id = nuevo.data.id;
     // Si el video falla, la publicación sigue sin él
@@ -1052,6 +1053,7 @@ $('form').addEventListener('submit', async e => {
     }
     const m = usuario.user_metadata;
     avisarPorCorreo('Nueva publicación en CuartoPe', {
+      'ID de vendedor': nuevo.data.vendedor_codigo || $('miCodigo').textContent,
       vendedor: [m.nombre, m.apellido].filter(Boolean).join(' ') || usuario.email, whatsapp: texto('whatsapp'),
       tipo: { alquiler: 'Alquiler', venta_casa: 'Venta de casa', terreno: 'Venta de terreno' }[$('seccion').value], titulo: texto('title'), precio: 'S/ ' + $('price').value,
       'ciudad/distrito': texto('province') + ' / ' + texto('zone'), fecha: new Date().toLocaleString('es-PE') });
@@ -1081,6 +1083,11 @@ const secciones = {
     'Permitir que el comprador vaya a ver el terreno y sus linderos antes de pagar', 'No vender el mismo terreno a dos personas', 'Si ya se alquiló o se vendió, pausa el WhatsApp de tu publicación desde tu panel para que no te sigan escribiendo']]
 };
 const rotulo = (id, texto) => root.querySelector('label[for=' + id + ']').textContent = texto;
+db.auth.getSession().then(async ({ data }) => {
+  if (!data.session) return;
+  const r = await db.from('profiles').select('codigo').eq('id', data.session.user.id).single();
+  $('miCodigo').textContent = (r.data && r.data.codigo) || 'no disponible';
+});
 function marcarSeccion(elegida) {
   $('seccion').value = elegida;
   const [titulo, precio, reglas] = secciones[elegida];
@@ -1184,10 +1191,12 @@ async function verFavoritos() {
 // Solo el administrador: publicaciones que esperan revisión
 async function verRevision() {
   const { data } = ok(await db.from('cuartos').select('*, listing_photos(path)').eq('status', 'pendiente').order('created_at'));
-  return data.map(c => {
+  const buscar = crear('input', { type: 'search', placeholder: 'Buscar por ID de vendedor: CP-0001' });
+  const cajas = data.map(c => {
     const decidir = status => hacer(async () => {
       ok(await db.from('cuartos').update({ status }).eq('id', c.id)); await ir(); });
-    return resumen(c,
+    const caja = resumen(c,
+      crear('strong', { textContent: 'ID de vendedor: ' + (c.vendedor_codigo || 'sin ID') }),
       crear('p', { textContent: c.room_type + ' · WhatsApp ' + c.whatsapp + ' · ' + (c.reference || '') }),
       crear('p', { textContent: c.description }),
       ...Object.entries(c.detalles || {}).map(([k, v]) => crear('p', { textContent: k + ': ' + v })),
@@ -1197,7 +1206,11 @@ async function verRevision() {
         : crear('strong', { textContent: 'Sin video' }),
       crear('div', { className: 'fila' }, crear('button', { textContent: 'Aprobar', onclick: () => decidir('aprobado') }),
         crear('button', { textContent: 'Rechazar', className: 'rojo', onclick: () => decidir('rechazado') })));
+    caja.dataset.codigo = (c.vendedor_codigo || '').toLowerCase();
+    return caja;
   });
+  buscar.oninput = () => cajas.forEach(x => x.style.display = x.dataset.codigo.includes(buscar.value.trim().toLowerCase()) ? '' : 'none');
+  return cajas.length ? [buscar, ...cajas] : [];
 }
 
 async function verPanel() {
